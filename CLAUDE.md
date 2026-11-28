@@ -36,6 +36,7 @@ tests/e2e/            Playwright end-to-end tests
 ```
 
 Rules for modules:
+
 - A module never imports another module's `server/` code. Cross-module behaviour goes through
   shared services in `src/lib` or through the database (e.g. the approval engine is called via
   its public functions, not by reaching into its tables from another module's UI).
@@ -131,6 +132,6 @@ npm run dev          # start Next.js
 npm run typecheck    # tsc --noEmit
 npm run lint         # eslint (zero warnings)
 npm test             # vitest run
-npm run test:e2e     # playwright
+npm run test:e2e     # playwright (builds + serves on :3100)
 npm run format       # prettier --write
 ```

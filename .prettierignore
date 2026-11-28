@@ -1,0 +1,7 @@
+node_modules
+.next
+package-lock.json
+src/components/ui
+docs/BLUEPRINT.md
+playwright-report
+test-results

@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Business Operations SaaS
 
-## Getting Started
+Multi-tenant platform for running a business day to day: tasks, daily finance, inventory,
+approvals, auditing and fraud detection, plus a separate Super Admin console for the platform.
 
-First, run the development server:
+- Product specification: [`docs/BLUEPRINT.md`](docs/BLUEPRINT.md)
+- Build progress and known gaps: [`docs/PHASES.md`](docs/PHASES.md)
+- Engineering rules (architecture, security, UI, testing): [`CLAUDE.md`](CLAUDE.md)
+
+**Status:** Phase 1 (foundation and app shell) is complete. Authentication, the database and all
+business modules are not built yet — see the phase tracker.
+
+## Stack
+
+Next.js 16 (App Router, Cache Components) · React 19 · TypeScript · Tailwind CSS v4 · shadcn/ui ·
+Lucide · Supabase (Postgres, Auth, Storage, Realtime) · React Hook Form + Zod · TanStack Query &
+Table · Recharts · date-fns · Vitest · Playwright. Deploys to Vercel + Supabase Cloud.
+
+## Getting started
+
+Requirements: Node.js 20.9+ (developed on Node 24) and npm.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # Supabase values are needed from Phase 2 onward
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The app runs without Supabase configured during Phase 1; it shows the signed-out shell.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command             | What it does                                        |
+| ------------------- | --------------------------------------------------- |
+| `npm run dev`       | Start the dev server                                |
+| `npm run build`     | Production build                                    |
+| `npm run typecheck` | Generate route types and run `tsc --noEmit`         |
+| `npm run lint`      | ESLint, zero warnings allowed                       |
+| `npm test`          | Vitest unit and component tests                     |
+| `npm run test:e2e`  | Playwright (builds and serves the app on port 3100) |
+| `npm run format`    | Prettier (with Tailwind class sorting)              |
 
-## Learn More
+First Playwright run: `npx playwright install chromium`.
 
-To learn more about Next.js, take a look at the following resources:
+## Project layout
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+src/app/(app)/        Tenant application (Owner, Manager, Employee, Auditor)
+src/app/admin/        Super Admin application
+src/components/shell/ Sidebar, topbar, business switcher, user menu, notifications
+src/components/shared Page layout, states, DataTable, Money, form fields
+src/components/ui/    shadcn/ui primitives
+src/config/           Navigation (single source for both apps) and app identity
+src/lib/              Supabase clients, env, formatting, validation
+tests/e2e/            Playwright tests
+docs/                 Blueprint and phase tracker
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Business modules will live in `src/modules/<module>/` from Phase 4 onward.
 
-## Deploy on Vercel
+## Security notes
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `SUPABASE_SERVICE_ROLE_KEY` is server-only and read in exactly one file
+  (`src/lib/supabase/admin.ts`, guarded by `server-only`). Never prefix it with `NEXT_PUBLIC_`.
+- Money is handled as decimal strings end to end (`NUMERIC(18,2)` in Postgres); never as JS floats.
