@@ -84,6 +84,13 @@ export type Database = {
             referencedRelation: "financial_accounts"
             referencedColumns: ["business_id", "id"]
           },
+          {
+            foreignKeyName: "account_transfers_created_by_profiles_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
         ]
       }
       approval_actions: {
@@ -116,6 +123,13 @@ export type Database = {
           created_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "approval_actions_action_by_profiles_fkey"
+            columns: ["action_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "approval_actions_business_id_approval_id_fkey"
             columns: ["business_id", "approval_id"]
@@ -177,6 +191,13 @@ export type Database = {
             columns: ["business_id"]
             isOneToOne: false
             referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "approval_requests_requested_by_profiles_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
@@ -273,6 +294,13 @@ export type Database = {
           acted_at?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "approval_steps_approver_user_id_profiles_fkey"
+            columns: ["approver_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "approval_steps_business_id_approval_id_fkey"
             columns: ["business_id", "approval_id"]
@@ -377,6 +405,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "audit_findings_assigned_to_profiles_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "audit_findings_business_id_audit_id_fkey"
             columns: ["business_id", "audit_id"]
             isOneToOne: false
@@ -388,6 +423,13 @@ export type Database = {
             columns: ["business_id"]
             isOneToOne: false
             referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "audit_findings_created_by_profiles_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -484,6 +526,13 @@ export type Database = {
           completed_at?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "audits_auditor_id_profiles_fkey"
+            columns: ["auditor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "audits_business_id_checklist_id_fkey"
             columns: ["business_id", "checklist_id"]
@@ -756,6 +805,13 @@ export type Database = {
             referencedRelation: "businesses"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "daily_closings_closed_by_profiles_fkey"
+            columns: ["closed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
         ]
       }
       departments: {
@@ -1013,6 +1069,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "financial_transactions_approved_by_profiles_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "financial_transactions_business_id_account_id_fkey"
             columns: ["business_id", "account_id"]
             isOneToOne: false
@@ -1039,6 +1102,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "vendors"
             referencedColumns: ["business_id", "id"]
+          },
+          {
+            foreignKeyName: "financial_transactions_created_by_profiles_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "financial_transactions_reversal_of_fkey"
@@ -1076,6 +1146,13 @@ export type Database = {
           created_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "fraud_alert_events_action_by_profiles_fkey"
+            columns: ["action_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "fraud_alert_events_alert_id_fkey"
             columns: ["alert_id"]
@@ -1149,6 +1226,13 @@ export type Database = {
             referencedRelation: "businesses"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "fraud_alerts_subject_user_id_profiles_fkey"
+            columns: ["subject_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
         ]
       }
       invitations: {
@@ -1215,6 +1299,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "business_roles"
             referencedColumns: ["business_id", "id"]
+          },
+          {
+            foreignKeyName: "invitations_invited_by_profiles_fkey"
+            columns: ["invited_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -1716,6 +1807,13 @@ export type Database = {
             referencedRelation: "businesses"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "projects_created_by_profiles_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
         ]
       }
       security_events: {
@@ -1823,6 +1921,13 @@ export type Database = {
             referencedColumns: ["business_id", "id"]
           },
           {
+            foreignKeyName: "stock_adjustments_requested_by_profiles_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "stock_adjustments_source_audit_item_id_fkey"
             columns: ["source_audit_item_id"]
             isOneToOne: false
@@ -1884,6 +1989,13 @@ export type Database = {
             referencedRelation: "products"
             referencedColumns: ["business_id", "id"]
           },
+          {
+            foreignKeyName: "stock_audit_items_counted_by_profiles_fkey"
+            columns: ["counted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
         ]
       }
       stock_audits: {
@@ -1927,6 +2039,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "warehouses"
             referencedColumns: ["business_id", "id"]
+          },
+          {
+            foreignKeyName: "stock_audits_conducted_by_profiles_fkey"
+            columns: ["conducted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2032,6 +2151,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "warehouses"
             referencedColumns: ["business_id", "id"]
+          },
+          {
+            foreignKeyName: "stock_movements_created_by_profiles_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2169,6 +2295,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "support_messages_author_id_profiles_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "support_messages_ticket_id_fkey"
             columns: ["ticket_id"]
             isOneToOne: false
@@ -2217,6 +2350,13 @@ export type Database = {
             columns: ["business_id"]
             isOneToOne: false
             referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "support_tickets_opened_by_profiles_fkey"
+            columns: ["opened_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -2546,6 +2686,13 @@ export type Database = {
             referencedColumns: ["business_id", "id"]
           },
           {
+            foreignKeyName: "tasks_created_by_profiles_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "tasks_recurrence_source_id_fkey"
             columns: ["recurrence_source_id"]
             isOneToOne: false
@@ -2604,6 +2751,13 @@ export type Database = {
             referencedRelation: "financial_transactions"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "transaction_reversals_reversed_by_profiles_fkey"
+            columns: ["reversed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
         ]
       }
       user_sessions: {
@@ -2637,6 +2791,13 @@ export type Database = {
             columns: ["business_id"]
             isOneToOne: false
             referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_sessions_user_id_profiles_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]

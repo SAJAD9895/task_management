@@ -12,8 +12,10 @@ export function isDecimalString(value: string): boolean {
   return DECIMAL_PATTERN.test(value.trim())
 }
 
-export function formatMoney(amount: string, currency: string, locale = "en-IN"): string {
-  const match = DECIMAL_PATTERN.exec(amount.trim())
+export function formatMoney(amount: string | number, currency: string, locale = "en-IN"): string {
+  // Numbers are accepted defensively (e.g. a column not selected as ::text) and fixed to 2 places.
+  const text = typeof amount === "number" ? amount.toFixed(2) : amount
+  const match = DECIMAL_PATTERN.exec(text.trim())
   if (!match) {
     throw new Error(`Invalid money amount "${amount}": expected a decimal string with up to 2 places`)
   }
@@ -54,4 +56,24 @@ export function initials(name: string): string {
   const first = words[0]?.[0] ?? ""
   const last = words.length > 1 ? (words[words.length - 1]?.[0] ?? "") : ""
   return (first + last).toUpperCase()
+}
+
+/** Quantities arrive as NUMERIC(18,3) strings; show without trailing zeros. */
+export function formatQuantity(value: string | number, unit?: string): string {
+  const text = typeof value === "number" ? String(value) : value
+  const [int = "0", frac = ""] = text.split(".")
+  const trimmed = frac.replace(/0+$/, "")
+  const grouped = BigInt(int.replace("-", "") || "0").toLocaleString("en-IN")
+  const out = `${int.startsWith("-") ? "-" : ""}${grouped}${trimmed ? `.${trimmed}` : ""}`
+  return unit ? `${out} ${unit}` : out
+}
+
+/** "in_progress" → "In progress". */
+export function humanize(value: string): string {
+  const s = value.replaceAll("_", " ").replaceAll(".", " ")
+  return s.charAt(0).toUpperCase() + s.slice(1)
+}
+
+export function toDateInput(date: Date): string {
+  return formatDateFns(date, "yyyy-MM-dd")
 }

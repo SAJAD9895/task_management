@@ -4,6 +4,7 @@ import { cache } from "react"
 
 import type { ShellContext } from "@/components/shell/types"
 import { getActiveContext } from "@/lib/auth/dal"
+import { listNotifications, unreadCount } from "@/modules/notifications/server/queries"
 
 const ROLE_KEYS = new Set(["owner", "manager", "employee", "auditor"])
 
@@ -12,8 +13,7 @@ const ROLE_KEYS = new Set(["owner", "manager", "employee", "auditor"])
  * the active business and recent notifications. Built on the DAL, so the active
  * business is always one the user is an active member of.
  *
- * Notifications arrive with the notification centre (Phase 7); until then the
- * list is empty rather than filled with samples.
+ * Notifications are the latest few for the active business, plus the unread count.
  */
 export const getShellContext = cache(
   async (): Promise<ShellContext & { access: { roleKey: string; permissions: string[] } | null }> => {

@@ -12,6 +12,8 @@ import { NotificationsMenu } from "./notifications-menu"
 import { PersistedSidebarProvider } from "./persisted-sidebar-provider"
 import { Topbar } from "./topbar"
 import { UserMenu } from "./user-menu"
+import { markNotificationsRead } from "@/modules/notifications/server/actions"
+import { NotificationsRealtime } from "@/modules/notifications/components/realtime-refresh"
 
 /*
  * Rendering model (Cache Components): the frame — sidebar, navigation, topbar —
@@ -70,7 +72,12 @@ async function AccountArea() {
   const shell = await getShellContext()
   return (
     <>
-      {shell.user ? <NotificationsMenu notifications={shell.notifications} unreadCount={shell.unreadCount} /> : null}
+      {shell.user ? (
+        <>
+          <NotificationsRealtime userId={shell.user.id} />
+          <NotificationsMenu notifications={shell.notifications} unreadCount={shell.unreadCount} onRead={markNotificationsRead} />
+        </>
+      ) : null}
       <UserMenu user={shell.user} onSignOut={signOut} />
     </>
   )

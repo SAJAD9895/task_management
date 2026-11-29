@@ -46,6 +46,7 @@ export function dbErrorMessage(
         : error.message
     case "22023":
     case "P0002":
+    case "P0001":
     case "28000":
       return error.message
     case "23503":

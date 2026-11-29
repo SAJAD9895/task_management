@@ -13,9 +13,11 @@ import type { ShellNotification } from "./types"
 type NotificationsMenuProps = {
   notifications: ShellNotification[]
   unreadCount: number
+  /** Server Action marking notifications read (all when ids are omitted). */
+  onRead?: (ids?: string[]) => Promise<unknown>
 }
 
-export function NotificationsMenu({ notifications, unreadCount }: NotificationsMenuProps) {
+export function NotificationsMenu({ notifications, unreadCount, onRead }: NotificationsMenuProps) {
   const label = unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"
 
   return (
@@ -36,7 +38,11 @@ export function NotificationsMenu({ notifications, unreadCount }: NotificationsM
       <PopoverContent align="end" className="w-80 p-0">
         <div className="flex items-center justify-between border-b px-4 py-3">
           <p className="text-sm font-medium">Notifications</p>
-          {unreadCount > 0 ? <p className="text-xs text-muted-foreground">{unreadCount} unread</p> : null}
+          {unreadCount > 0 ? (
+            <button type="button" className="text-xs text-primary hover:underline" onClick={() => void onRead?.()}>
+              Mark all read
+            </button>
+          ) : null}
         </div>
         {notifications.length === 0 ? (
           <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
@@ -51,6 +57,9 @@ export function NotificationsMenu({ notifications, unreadCount }: NotificationsM
                 <li key={n.id}>
                   <Link
                     href={n.href ?? "/notifications"}
+                    onClick={() => {
+                      if (!n.readAt) void onRead?.([n.id])
+                    }}
                     className={cn(
                       "flex gap-3 px-4 py-3 text-sm transition-colors hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none",
                       !n.readAt && "bg-accent/40",
