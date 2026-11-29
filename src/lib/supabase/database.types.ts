@@ -9,6 +9,389 @@ export type Database = {
   __InternalSupabase: { PostgrestVersion: "13" }
   public: {
     Tables: {
+      account_transfers: {
+        Row: {
+          id: string
+          business_id: string
+          from_account_id: string
+          to_account_id: string
+          amount: string
+          transfer_date: string
+          reference: string | null
+          status: string
+          idempotency_key: string
+          approval_request_id: string | null
+          created_by: string | null
+          posted_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          from_account_id: string
+          to_account_id: string
+          amount: string
+          transfer_date: string
+          reference?: string | null
+          status?: string
+          idempotency_key: string
+          approval_request_id?: string | null
+          created_by?: string | null
+          posted_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          from_account_id?: string
+          to_account_id?: string
+          amount?: string
+          transfer_date?: string
+          reference?: string | null
+          status?: string
+          idempotency_key?: string
+          approval_request_id?: string | null
+          created_by?: string | null
+          posted_at?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_transfers_approval_request_id_fkey"
+            columns: ["approval_request_id"]
+            isOneToOne: false
+            referencedRelation: "approval_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "account_transfers_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "account_transfers_business_id_from_account_id_fkey"
+            columns: ["business_id", "from_account_id"]
+            isOneToOne: false
+            referencedRelation: "financial_accounts"
+            referencedColumns: ["business_id", "id"]
+          },
+          {
+            foreignKeyName: "account_transfers_business_id_to_account_id_fkey"
+            columns: ["business_id", "to_account_id"]
+            isOneToOne: false
+            referencedRelation: "financial_accounts"
+            referencedColumns: ["business_id", "id"]
+          },
+        ]
+      }
+      approval_actions: {
+        Row: {
+          id: number
+          business_id: string
+          approval_id: string
+          action_by: string | null
+          action: string
+          step_number: number | null
+          comments: string | null
+          created_at: string
+        }
+        Insert: {
+          business_id: string
+          approval_id: string
+          action_by?: string | null
+          action: string
+          step_number?: number | null
+          comments?: string | null
+          created_at?: string
+        }
+        Update: {
+          business_id?: string
+          approval_id?: string
+          action_by?: string | null
+          action?: string
+          step_number?: number | null
+          comments?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "approval_actions_business_id_approval_id_fkey"
+            columns: ["business_id", "approval_id"]
+            isOneToOne: false
+            referencedRelation: "approval_requests"
+            referencedColumns: ["business_id", "id"]
+          },
+        ]
+      }
+      approval_requests: {
+        Row: {
+          id: string
+          business_id: string
+          entity_type: string
+          entity_id: string
+          title: string
+          amount: string | null
+          rule_id: string | null
+          separation_of_duties: boolean
+          requested_by: string
+          status: Database["public"]["Enums"]["approval_status"]
+          current_step: number
+          created_at: string
+          decided_at: string | null
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          entity_type: string
+          entity_id: string
+          title: string
+          amount?: string | null
+          rule_id?: string | null
+          separation_of_duties?: boolean
+          requested_by: string
+          status?: Database["public"]["Enums"]["approval_status"]
+          current_step?: number
+          created_at?: string
+          decided_at?: string | null
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          entity_type?: string
+          entity_id?: string
+          title?: string
+          amount?: string | null
+          rule_id?: string | null
+          separation_of_duties?: boolean
+          requested_by?: string
+          status?: Database["public"]["Enums"]["approval_status"]
+          current_step?: number
+          created_at?: string
+          decided_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "approval_requests_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "approval_requests_rule_id_fkey"
+            columns: ["rule_id"]
+            isOneToOne: false
+            referencedRelation: "approval_rules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      approval_rules: {
+        Row: {
+          id: string
+          business_id: string
+          name: string
+          entity_type: string
+          min_amount: string
+          max_amount: string | null
+          steps: string[]
+          separation_of_duties: boolean
+          is_active: boolean
+          created_by: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          name: string
+          entity_type: string
+          min_amount?: string
+          max_amount?: string | null
+          steps: string[]
+          separation_of_duties?: boolean
+          is_active?: boolean
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          name?: string
+          entity_type?: string
+          min_amount?: string
+          max_amount?: string | null
+          steps?: string[]
+          separation_of_duties?: boolean
+          is_active?: boolean
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "approval_rules_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      approval_steps: {
+        Row: {
+          id: string
+          business_id: string
+          approval_id: string
+          step_number: number
+          approver_role: string
+          approver_user_id: string | null
+          status: Database["public"]["Enums"]["approval_step_status"]
+          acted_at: string | null
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          approval_id: string
+          step_number: number
+          approver_role: string
+          approver_user_id?: string | null
+          status?: Database["public"]["Enums"]["approval_step_status"]
+          acted_at?: string | null
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          approval_id?: string
+          step_number?: number
+          approver_role?: string
+          approver_user_id?: string | null
+          status?: Database["public"]["Enums"]["approval_step_status"]
+          acted_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "approval_steps_business_id_approval_id_fkey"
+            columns: ["business_id", "approval_id"]
+            isOneToOne: false
+            referencedRelation: "approval_requests"
+            referencedColumns: ["business_id", "id"]
+          },
+        ]
+      }
+      audit_checklists: {
+        Row: {
+          id: string
+          business_id: string
+          name: string
+          checklist_type: string
+          items: string[]
+          created_by: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          name: string
+          checklist_type: string
+          items: string[]
+          created_by?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          name?: string
+          checklist_type?: string
+          items?: string[]
+          created_by?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_checklists_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audit_findings: {
+        Row: {
+          id: string
+          business_id: string
+          audit_id: string | null
+          title: string
+          description: string
+          severity: Database["public"]["Enums"]["alert_severity"]
+          status: Database["public"]["Enums"]["finding_status"]
+          entity_type: string | null
+          entity_id: string | null
+          assigned_to: string | null
+          due_date: string | null
+          resolution: string | null
+          created_by: string | null
+          resolved_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          audit_id?: string | null
+          title: string
+          description: string
+          severity?: Database["public"]["Enums"]["alert_severity"]
+          status?: Database["public"]["Enums"]["finding_status"]
+          entity_type?: string | null
+          entity_id?: string | null
+          assigned_to?: string | null
+          due_date?: string | null
+          resolution?: string | null
+          created_by?: string | null
+          resolved_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          audit_id?: string | null
+          title?: string
+          description?: string
+          severity?: Database["public"]["Enums"]["alert_severity"]
+          status?: Database["public"]["Enums"]["finding_status"]
+          entity_type?: string | null
+          entity_id?: string | null
+          assigned_to?: string | null
+          due_date?: string | null
+          resolution?: string | null
+          created_by?: string | null
+          resolved_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_findings_business_id_audit_id_fkey"
+            columns: ["business_id", "audit_id"]
+            isOneToOne: false
+            referencedRelation: "audits"
+            referencedColumns: ["business_id", "id"]
+          },
+          {
+            foreignKeyName: "audit_findings_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_logs: {
         Row: {
           id: number
@@ -50,6 +433,121 @@ export type Database = {
             columns: ["business_id"]
             isOneToOne: false
             referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audits: {
+        Row: {
+          id: string
+          business_id: string
+          title: string
+          audit_type: string
+          checklist_id: string | null
+          period_start: string | null
+          period_end: string | null
+          status: string
+          results: Json
+          summary: string | null
+          auditor_id: string | null
+          created_at: string
+          completed_at: string | null
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          title: string
+          audit_type: string
+          checklist_id?: string | null
+          period_start?: string | null
+          period_end?: string | null
+          status?: string
+          results?: Json
+          summary?: string | null
+          auditor_id?: string | null
+          created_at?: string
+          completed_at?: string | null
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          title?: string
+          audit_type?: string
+          checklist_id?: string | null
+          period_start?: string | null
+          period_end?: string | null
+          status?: string
+          results?: Json
+          summary?: string | null
+          auditor_id?: string | null
+          created_at?: string
+          completed_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audits_business_id_checklist_id_fkey"
+            columns: ["business_id", "checklist_id"]
+            isOneToOne: false
+            referencedRelation: "audit_checklists"
+            referencedColumns: ["business_id", "id"]
+          },
+          {
+            foreignKeyName: "audits_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      billing_events: {
+        Row: {
+          id: number
+          business_id: string | null
+          subscription_id: string | null
+          event_type: string
+          amount: string | null
+          currency: string | null
+          provider_reference: string | null
+          payload: Json
+          created_by: string | null
+          created_at: string
+        }
+        Insert: {
+          business_id?: string | null
+          subscription_id?: string | null
+          event_type: string
+          amount?: string | null
+          currency?: string | null
+          provider_reference?: string | null
+          payload?: Json
+          created_by?: string | null
+          created_at?: string
+        }
+        Update: {
+          business_id?: string | null
+          subscription_id?: string | null
+          event_type?: string
+          amount?: string | null
+          currency?: string | null
+          provider_reference?: string | null
+          payload?: Json
+          created_by?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "billing_events_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "billing_events_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "subscriptions"
             referencedColumns: ["id"]
           },
         ]
@@ -177,6 +675,89 @@ export type Database = {
 
         ]
       }
+      daily_closings: {
+        Row: {
+          id: string
+          business_id: string
+          account_id: string
+          closing_date: string
+          opening_balance: string
+          total_income: string
+          total_expenses: string
+          transfers_net: string
+          expected_balance: string
+          actual_balance: string
+          difference: string | null
+          notes: string | null
+          status: Database["public"]["Enums"]["closing_status"]
+          approval_request_id: string | null
+          closed_by: string | null
+          approved_by: string | null
+          created_at: string
+          decided_at: string | null
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          account_id: string
+          closing_date: string
+          opening_balance: string
+          total_income: string
+          total_expenses: string
+          transfers_net?: string
+          expected_balance: string
+          actual_balance: string
+          notes?: string | null
+          status?: Database["public"]["Enums"]["closing_status"]
+          approval_request_id?: string | null
+          closed_by?: string | null
+          approved_by?: string | null
+          created_at?: string
+          decided_at?: string | null
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          account_id?: string
+          closing_date?: string
+          opening_balance?: string
+          total_income?: string
+          total_expenses?: string
+          transfers_net?: string
+          expected_balance?: string
+          actual_balance?: string
+          notes?: string | null
+          status?: Database["public"]["Enums"]["closing_status"]
+          approval_request_id?: string | null
+          closed_by?: string | null
+          approved_by?: string | null
+          created_at?: string
+          decided_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_closings_approval_request_id_fkey"
+            columns: ["approval_request_id"]
+            isOneToOne: false
+            referencedRelation: "approval_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "daily_closings_business_id_account_id_fkey"
+            columns: ["business_id", "account_id"]
+            isOneToOne: false
+            referencedRelation: "financial_accounts"
+            referencedColumns: ["business_id", "id"]
+          },
+          {
+            foreignKeyName: "daily_closings_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       departments: {
         Row: {
           id: string
@@ -205,6 +786,364 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "departments_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      financial_accounts: {
+        Row: {
+          id: string
+          business_id: string
+          name: string
+          account_type: Database["public"]["Enums"]["fin_account_type"]
+          currency: string
+          opening_balance: string
+          current_balance: string
+          bank_name: string | null
+          account_number_last4: string | null
+          status: string
+          created_by: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          name: string
+          account_type: Database["public"]["Enums"]["fin_account_type"]
+          currency: string
+          opening_balance?: string
+          current_balance?: string
+          bank_name?: string | null
+          account_number_last4?: string | null
+          status?: string
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          name?: string
+          account_type?: Database["public"]["Enums"]["fin_account_type"]
+          currency?: string
+          opening_balance?: string
+          current_balance?: string
+          bank_name?: string | null
+          account_number_last4?: string | null
+          status?: string
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "financial_accounts_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      financial_attachments: {
+        Row: {
+          id: string
+          business_id: string
+          transaction_id: string
+          storage_path: string
+          file_name: string
+          size_bytes: number
+          content_type: string | null
+          uploaded_by: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          transaction_id: string
+          storage_path: string
+          file_name: string
+          size_bytes: number
+          content_type?: string | null
+          uploaded_by?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          transaction_id?: string
+          storage_path?: string
+          file_name?: string
+          size_bytes?: number
+          content_type?: string | null
+          uploaded_by?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "financial_attachments_business_id_transaction_id_fkey"
+            columns: ["business_id", "transaction_id"]
+            isOneToOne: false
+            referencedRelation: "financial_transactions"
+            referencedColumns: ["business_id", "id"]
+          },
+        ]
+      }
+      financial_categories: {
+        Row: {
+          id: string
+          business_id: string
+          name: string
+          type: Database["public"]["Enums"]["fin_txn_type"]
+          is_active: boolean
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          name: string
+          type: Database["public"]["Enums"]["fin_txn_type"]
+          is_active?: boolean
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          name?: string
+          type?: Database["public"]["Enums"]["fin_txn_type"]
+          is_active?: boolean
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "financial_categories_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      financial_transactions: {
+        Row: {
+          id: string
+          business_id: string
+          account_id: string
+          category_id: string
+          vendor_id: string | null
+          type: Database["public"]["Enums"]["fin_txn_type"]
+          amount: string
+          currency: string
+          transaction_date: string
+          description: string | null
+          reference: string | null
+          status: Database["public"]["Enums"]["fin_txn_status"]
+          idempotency_key: string
+          approval_request_id: string | null
+          reversal_of: string | null
+          created_by: string | null
+          approved_by: string | null
+          posted_by: string | null
+          posted_at: string | null
+          receipt_verified_by: string | null
+          receipt_verified_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          account_id: string
+          category_id: string
+          vendor_id?: string | null
+          type: Database["public"]["Enums"]["fin_txn_type"]
+          amount: string
+          currency: string
+          transaction_date: string
+          description?: string | null
+          reference?: string | null
+          status?: Database["public"]["Enums"]["fin_txn_status"]
+          idempotency_key: string
+          approval_request_id?: string | null
+          reversal_of?: string | null
+          created_by?: string | null
+          approved_by?: string | null
+          posted_by?: string | null
+          posted_at?: string | null
+          receipt_verified_by?: string | null
+          receipt_verified_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          account_id?: string
+          category_id?: string
+          vendor_id?: string | null
+          type?: Database["public"]["Enums"]["fin_txn_type"]
+          amount?: string
+          currency?: string
+          transaction_date?: string
+          description?: string | null
+          reference?: string | null
+          status?: Database["public"]["Enums"]["fin_txn_status"]
+          idempotency_key?: string
+          approval_request_id?: string | null
+          reversal_of?: string | null
+          created_by?: string | null
+          approved_by?: string | null
+          posted_by?: string | null
+          posted_at?: string | null
+          receipt_verified_by?: string | null
+          receipt_verified_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "financial_transactions_approval_request_id_fkey"
+            columns: ["approval_request_id"]
+            isOneToOne: false
+            referencedRelation: "approval_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "financial_transactions_business_id_account_id_fkey"
+            columns: ["business_id", "account_id"]
+            isOneToOne: false
+            referencedRelation: "financial_accounts"
+            referencedColumns: ["business_id", "id"]
+          },
+          {
+            foreignKeyName: "financial_transactions_business_id_category_id_fkey"
+            columns: ["business_id", "category_id"]
+            isOneToOne: false
+            referencedRelation: "financial_categories"
+            referencedColumns: ["business_id", "id"]
+          },
+          {
+            foreignKeyName: "financial_transactions_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "financial_transactions_business_id_vendor_id_fkey"
+            columns: ["business_id", "vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["business_id", "id"]
+          },
+          {
+            foreignKeyName: "financial_transactions_reversal_of_fkey"
+            columns: ["reversal_of"]
+            isOneToOne: false
+            referencedRelation: "financial_transactions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fraud_alert_events: {
+        Row: {
+          id: number
+          business_id: string
+          alert_id: string
+          action_by: string | null
+          action: string
+          notes: string | null
+          created_at: string
+        }
+        Insert: {
+          business_id: string
+          alert_id: string
+          action_by?: string | null
+          action: string
+          notes?: string | null
+          created_at?: string
+        }
+        Update: {
+          business_id?: string
+          alert_id?: string
+          action_by?: string | null
+          action?: string
+          notes?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fraud_alert_events_alert_id_fkey"
+            columns: ["alert_id"]
+            isOneToOne: false
+            referencedRelation: "fraud_alerts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fraud_alert_events_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fraud_alerts: {
+        Row: {
+          id: string
+          business_id: string
+          rule_key: string
+          severity: Database["public"]["Enums"]["alert_severity"]
+          entity_type: string | null
+          entity_id: string | null
+          subject_user_id: string | null
+          title: string
+          description: string
+          details: Json
+          fingerprint: string
+          status: Database["public"]["Enums"]["alert_status"]
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          rule_key: string
+          severity: Database["public"]["Enums"]["alert_severity"]
+          entity_type?: string | null
+          entity_id?: string | null
+          subject_user_id?: string | null
+          title: string
+          description: string
+          details?: Json
+          fingerprint: string
+          status?: Database["public"]["Enums"]["alert_status"]
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          rule_key?: string
+          severity?: Database["public"]["Enums"]["alert_severity"]
+          entity_type?: string | null
+          entity_id?: string | null
+          subject_user_id?: string | null
+          title?: string
+          description?: string
+          details?: Json
+          fingerprint?: string
+          status?: Database["public"]["Enums"]["alert_status"]
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fraud_alerts_business_id_fkey"
             columns: ["business_id"]
             isOneToOne: false
             referencedRelation: "businesses"
@@ -279,6 +1218,68 @@ export type Database = {
           },
         ]
       }
+      ledger_entries: {
+        Row: {
+          id: number
+          business_id: string
+          account_id: string
+          entry_date: string
+          kind: Database["public"]["Enums"]["fin_entry_kind"]
+          amount: string
+          balance_after: string
+          transaction_id: string | null
+          transfer_id: string | null
+          created_by: string | null
+          created_at: string
+        }
+        Insert: {
+          business_id: string
+          account_id: string
+          entry_date: string
+          kind: Database["public"]["Enums"]["fin_entry_kind"]
+          amount: string
+          balance_after: string
+          transaction_id?: string | null
+          transfer_id?: string | null
+          created_by?: string | null
+          created_at?: string
+        }
+        Update: {
+          business_id?: string
+          account_id?: string
+          entry_date?: string
+          kind?: Database["public"]["Enums"]["fin_entry_kind"]
+          amount?: string
+          balance_after?: string
+          transaction_id?: string | null
+          transfer_id?: string | null
+          created_by?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ledger_entries_business_id_account_id_fkey"
+            columns: ["business_id", "account_id"]
+            isOneToOne: false
+            referencedRelation: "financial_accounts"
+            referencedColumns: ["business_id", "id"]
+          },
+          {
+            foreignKeyName: "ledger_entries_transaction_id_fkey"
+            columns: ["transaction_id"]
+            isOneToOne: false
+            referencedRelation: "financial_transactions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ledger_entries_transfer_id_fkey"
+            columns: ["transfer_id"]
+            isOneToOne: false
+            referencedRelation: "account_transfers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       memberships: {
         Row: {
           id: string
@@ -344,6 +1345,133 @@ export type Database = {
           },
         ]
       }
+      notification_preferences: {
+        Row: {
+          id: string
+          user_id: string
+          notification_type: string
+          enabled: boolean
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          notification_type: string
+          enabled?: boolean
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          notification_type?: string
+          enabled?: boolean
+        }
+        Relationships: [
+
+        ]
+      }
+      notifications: {
+        Row: {
+          id: string
+          business_id: string
+          user_id: string
+          type: string
+          title: string
+          message: string
+          link: string | null
+          dedupe_key: string | null
+          read_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          user_id: string
+          type: string
+          title: string
+          message?: string
+          link?: string | null
+          dedupe_key?: string | null
+          read_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          user_id?: string
+          type?: string
+          title?: string
+          message?: string
+          link?: string | null
+          dedupe_key?: string | null
+          read_at?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payments: {
+        Row: {
+          id: string
+          business_id: string
+          subscription_id: string | null
+          amount: string
+          currency: string
+          status: string
+          method: string
+          reference: string | null
+          paid_at: string | null
+          recorded_by: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          subscription_id?: string | null
+          amount: string
+          currency: string
+          status?: string
+          method?: string
+          reference?: string | null
+          paid_at?: string | null
+          recorded_by?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          subscription_id?: string | null
+          amount?: string
+          currency?: string
+          status?: string
+          method?: string
+          reference?: string | null
+          paid_at?: string | null
+          recorded_by?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "subscriptions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       permission_catalog: {
         Row: {
           key: string
@@ -393,6 +1521,118 @@ export type Database = {
 
         ]
       }
+      platform_settings: {
+        Row: {
+          key: string
+          value: Json
+          updated_by: string | null
+          updated_at: string
+        }
+        Insert: {
+          key: string
+          value: Json
+          updated_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          key?: string
+          value?: Json
+          updated_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+
+        ]
+      }
+      product_categories: {
+        Row: {
+          id: string
+          business_id: string
+          name: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          name: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          name?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_categories_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      products: {
+        Row: {
+          id: string
+          business_id: string
+          sku: string
+          barcode: string | null
+          name: string
+          category_id: string | null
+          unit: string
+          minimum_stock: string
+          status: string
+          created_by: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          sku: string
+          barcode?: string | null
+          name: string
+          category_id?: string | null
+          unit?: string
+          minimum_stock?: string
+          status?: string
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          sku?: string
+          barcode?: string | null
+          name?: string
+          category_id?: string | null
+          unit?: string
+          minimum_stock?: string
+          status?: string
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "products_business_id_category_id_fkey"
+            columns: ["business_id", "category_id"]
+            isOneToOne: false
+            referencedRelation: "product_categories"
+            referencedColumns: ["business_id", "id"]
+          },
+          {
+            foreignKeyName: "products_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           id: string
@@ -431,19 +1671,1127 @@ export type Database = {
           },
         ]
       }
+      projects: {
+        Row: {
+          id: string
+          business_id: string
+          name: string
+          description: string | null
+          status: string
+          start_date: string | null
+          due_date: string | null
+          created_by: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          name: string
+          description?: string | null
+          status?: string
+          start_date?: string | null
+          due_date?: string | null
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          name?: string
+          description?: string | null
+          status?: string
+          start_date?: string | null
+          due_date?: string | null
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "projects_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      security_events: {
+        Row: {
+          id: number
+          business_id: string | null
+          user_id: string | null
+          event_type: string
+          entity_type: string | null
+          entity_id: string | null
+          details: Json
+          created_at: string
+        }
+        Insert: {
+          business_id?: string | null
+          user_id?: string | null
+          event_type: string
+          entity_type?: string | null
+          entity_id?: string | null
+          details?: Json
+          created_at?: string
+        }
+        Update: {
+          business_id?: string | null
+          user_id?: string | null
+          event_type?: string
+          entity_type?: string | null
+          entity_id?: string | null
+          details?: Json
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "security_events_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stock_adjustments: {
+        Row: {
+          id: string
+          business_id: string
+          product_id: string
+          warehouse_id: string
+          quantity_change: string
+          reason: string
+          status: Database["public"]["Enums"]["stock_adjustment_status"]
+          source_audit_item_id: string | null
+          approval_request_id: string | null
+          requested_by: string | null
+          posted_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          product_id: string
+          warehouse_id: string
+          quantity_change: string
+          reason: string
+          status?: Database["public"]["Enums"]["stock_adjustment_status"]
+          source_audit_item_id?: string | null
+          approval_request_id?: string | null
+          requested_by?: string | null
+          posted_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          product_id?: string
+          warehouse_id?: string
+          quantity_change?: string
+          reason?: string
+          status?: Database["public"]["Enums"]["stock_adjustment_status"]
+          source_audit_item_id?: string | null
+          approval_request_id?: string | null
+          requested_by?: string | null
+          posted_at?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_adjustments_approval_request_id_fkey"
+            columns: ["approval_request_id"]
+            isOneToOne: false
+            referencedRelation: "approval_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_adjustments_business_id_product_id_fkey"
+            columns: ["business_id", "product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["business_id", "id"]
+          },
+          {
+            foreignKeyName: "stock_adjustments_business_id_warehouse_id_fkey"
+            columns: ["business_id", "warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["business_id", "id"]
+          },
+          {
+            foreignKeyName: "stock_adjustments_source_audit_item_id_fkey"
+            columns: ["source_audit_item_id"]
+            isOneToOne: false
+            referencedRelation: "stock_audit_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stock_audit_items: {
+        Row: {
+          id: string
+          business_id: string
+          audit_id: string
+          product_id: string
+          system_quantity: string
+          actual_quantity: string | null
+          difference: string | null
+          reason: string | null
+          verification_status: string
+          counted_by: string | null
+          verified_by: string | null
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          audit_id: string
+          product_id: string
+          system_quantity: string
+          actual_quantity?: string | null
+          reason?: string | null
+          verification_status?: string
+          counted_by?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          audit_id?: string
+          product_id?: string
+          system_quantity?: string
+          actual_quantity?: string | null
+          reason?: string | null
+          verification_status?: string
+          counted_by?: string | null
+          verified_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_audit_items_business_id_audit_id_fkey"
+            columns: ["business_id", "audit_id"]
+            isOneToOne: false
+            referencedRelation: "stock_audits"
+            referencedColumns: ["business_id", "id"]
+          },
+          {
+            foreignKeyName: "stock_audit_items_business_id_product_id_fkey"
+            columns: ["business_id", "product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["business_id", "id"]
+          },
+        ]
+      }
+      stock_audits: {
+        Row: {
+          id: string
+          business_id: string
+          warehouse_id: string
+          audit_date: string
+          status: Database["public"]["Enums"]["stock_audit_status"]
+          notes: string | null
+          conducted_by: string | null
+          submitted_at: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          warehouse_id: string
+          audit_date?: string
+          status?: Database["public"]["Enums"]["stock_audit_status"]
+          notes?: string | null
+          conducted_by?: string | null
+          submitted_at?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          warehouse_id?: string
+          audit_date?: string
+          status?: Database["public"]["Enums"]["stock_audit_status"]
+          notes?: string | null
+          conducted_by?: string | null
+          submitted_at?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_audits_business_id_warehouse_id_fkey"
+            columns: ["business_id", "warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["business_id", "id"]
+          },
+        ]
+      }
+      stock_balances: {
+        Row: {
+          id: string
+          business_id: string
+          product_id: string
+          warehouse_id: string
+          quantity: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          product_id: string
+          warehouse_id: string
+          quantity?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          product_id?: string
+          warehouse_id?: string
+          quantity?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_balances_business_id_product_id_fkey"
+            columns: ["business_id", "product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["business_id", "id"]
+          },
+          {
+            foreignKeyName: "stock_balances_business_id_warehouse_id_fkey"
+            columns: ["business_id", "warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["business_id", "id"]
+          },
+        ]
+      }
+      stock_movements: {
+        Row: {
+          id: string
+          business_id: string
+          product_id: string
+          warehouse_id: string
+          movement_type: Database["public"]["Enums"]["stock_movement_type"]
+          quantity: string
+          balance_after: string
+          reference: string | null
+          notes: string | null
+          transfer_group: string | null
+          adjustment_id: string | null
+          created_by: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          product_id: string
+          warehouse_id: string
+          movement_type: Database["public"]["Enums"]["stock_movement_type"]
+          quantity: string
+          balance_after: string
+          reference?: string | null
+          notes?: string | null
+          transfer_group?: string | null
+          adjustment_id?: string | null
+          created_by?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          product_id?: string
+          warehouse_id?: string
+          movement_type?: Database["public"]["Enums"]["stock_movement_type"]
+          quantity?: string
+          balance_after?: string
+          reference?: string | null
+          notes?: string | null
+          transfer_group?: string | null
+          adjustment_id?: string | null
+          created_by?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_movements_business_id_product_id_fkey"
+            columns: ["business_id", "product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["business_id", "id"]
+          },
+          {
+            foreignKeyName: "stock_movements_business_id_warehouse_id_fkey"
+            columns: ["business_id", "warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["business_id", "id"]
+          },
+        ]
+      }
+      subscription_plans: {
+        Row: {
+          id: string
+          code: string
+          name: string
+          description: string | null
+          price: string
+          currency: string
+          billing_interval: string
+          limits: Json
+          features: string[]
+          status: string
+          sort_order: number
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          code: string
+          name: string
+          description?: string | null
+          price?: string
+          currency?: string
+          billing_interval?: string
+          limits?: Json
+          features?: string[]
+          status?: string
+          sort_order?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          code?: string
+          name?: string
+          description?: string | null
+          price?: string
+          currency?: string
+          billing_interval?: string
+          limits?: Json
+          features?: string[]
+          status?: string
+          sort_order?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+
+        ]
+      }
+      subscriptions: {
+        Row: {
+          id: string
+          business_id: string
+          plan_id: string
+          status: string
+          start_date: string
+          current_period_end: string
+          cancel_at: string | null
+          provider: string
+          provider_reference: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          plan_id: string
+          status?: string
+          start_date?: string
+          current_period_end: string
+          cancel_at?: string | null
+          provider?: string
+          provider_reference?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          plan_id?: string
+          status?: string
+          start_date?: string
+          current_period_end?: string
+          cancel_at?: string | null
+          provider?: string
+          provider_reference?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscriptions_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: true
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "subscriptions_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "subscription_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      support_messages: {
+        Row: {
+          id: string
+          ticket_id: string
+          author_id: string | null
+          is_staff: boolean
+          body: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          ticket_id: string
+          author_id?: string | null
+          is_staff?: boolean
+          body: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          ticket_id?: string
+          author_id?: string | null
+          is_staff?: boolean
+          body?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_messages_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "support_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      support_tickets: {
+        Row: {
+          id: string
+          business_id: string
+          opened_by: string | null
+          subject: string
+          priority: string
+          status: string
+          assigned_admin: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          opened_by?: string | null
+          subject: string
+          priority?: string
+          status?: string
+          assigned_admin?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          opened_by?: string | null
+          subject?: string
+          priority?: string
+          status?: string
+          assigned_admin?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_tickets_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      task_activity: {
+        Row: {
+          id: number
+          business_id: string
+          task_id: string
+          user_id: string | null
+          action: string
+          details: Json
+          created_at: string
+        }
+        Insert: {
+          business_id: string
+          task_id: string
+          user_id?: string | null
+          action: string
+          details?: Json
+          created_at?: string
+        }
+        Update: {
+          business_id?: string
+          task_id?: string
+          user_id?: string | null
+          action?: string
+          details?: Json
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_activity_business_id_task_id_fkey"
+            columns: ["business_id", "task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["business_id", "id"]
+          },
+        ]
+      }
+      task_assignments: {
+        Row: {
+          id: string
+          business_id: string
+          task_id: string
+          user_id: string
+          assigned_by: string | null
+          assigned_at: string
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          task_id: string
+          user_id: string
+          assigned_by?: string | null
+          assigned_at?: string
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          task_id?: string
+          user_id?: string
+          assigned_by?: string | null
+          assigned_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_assignments_business_id_task_id_fkey"
+            columns: ["business_id", "task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["business_id", "id"]
+          },
+          {
+            foreignKeyName: "task_assignments_user_profile_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      task_attachments: {
+        Row: {
+          id: string
+          business_id: string
+          task_id: string
+          storage_path: string
+          file_name: string
+          size_bytes: number
+          content_type: string | null
+          uploaded_by: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          task_id: string
+          storage_path: string
+          file_name: string
+          size_bytes: number
+          content_type?: string | null
+          uploaded_by?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          task_id?: string
+          storage_path?: string
+          file_name?: string
+          size_bytes?: number
+          content_type?: string | null
+          uploaded_by?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_attachments_business_id_task_id_fkey"
+            columns: ["business_id", "task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["business_id", "id"]
+          },
+        ]
+      }
+      task_checklists: {
+        Row: {
+          id: string
+          business_id: string
+          task_id: string
+          title: string
+          position: number
+          is_completed: boolean
+          completed_by: string | null
+          completed_at: string | null
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          task_id: string
+          title: string
+          position?: number
+          is_completed?: boolean
+          completed_by?: string | null
+          completed_at?: string | null
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          task_id?: string
+          title?: string
+          position?: number
+          is_completed?: boolean
+          completed_by?: string | null
+          completed_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_checklists_business_id_task_id_fkey"
+            columns: ["business_id", "task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["business_id", "id"]
+          },
+        ]
+      }
+      task_comments: {
+        Row: {
+          id: string
+          business_id: string
+          task_id: string
+          user_id: string
+          comment: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          task_id: string
+          user_id: string
+          comment: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          task_id?: string
+          user_id?: string
+          comment?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_comments_business_id_task_id_fkey"
+            columns: ["business_id", "task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["business_id", "id"]
+          },
+          {
+            foreignKeyName: "task_comments_user_profile_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      task_dependencies: {
+        Row: {
+          business_id: string
+          task_id: string
+          depends_on_task_id: string
+          created_at: string
+        }
+        Insert: {
+          business_id: string
+          task_id: string
+          depends_on_task_id: string
+          created_at?: string
+        }
+        Update: {
+          business_id?: string
+          task_id?: string
+          depends_on_task_id?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_dependencies_business_id_depends_on_task_id_fkey"
+            columns: ["business_id", "depends_on_task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["business_id", "id"]
+          },
+          {
+            foreignKeyName: "task_dependencies_business_id_task_id_fkey"
+            columns: ["business_id", "task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["business_id", "id"]
+          },
+        ]
+      }
+      tasks: {
+        Row: {
+          id: string
+          business_id: string
+          project_id: string | null
+          department_id: string | null
+          title: string
+          description: string | null
+          priority: Database["public"]["Enums"]["task_priority"]
+          status: Database["public"]["Enums"]["task_status"]
+          start_date: string | null
+          due_date: string | null
+          recurrence: Database["public"]["Enums"]["task_recurrence"]
+          recurrence_source_id: string | null
+          requires_verification: boolean
+          created_by: string | null
+          completed_at: string | null
+          verified_by: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          project_id?: string | null
+          department_id?: string | null
+          title: string
+          description?: string | null
+          priority?: Database["public"]["Enums"]["task_priority"]
+          status?: Database["public"]["Enums"]["task_status"]
+          start_date?: string | null
+          due_date?: string | null
+          recurrence?: Database["public"]["Enums"]["task_recurrence"]
+          recurrence_source_id?: string | null
+          requires_verification?: boolean
+          created_by?: string | null
+          completed_at?: string | null
+          verified_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          project_id?: string | null
+          department_id?: string | null
+          title?: string
+          description?: string | null
+          priority?: Database["public"]["Enums"]["task_priority"]
+          status?: Database["public"]["Enums"]["task_status"]
+          start_date?: string | null
+          due_date?: string | null
+          recurrence?: Database["public"]["Enums"]["task_recurrence"]
+          recurrence_source_id?: string | null
+          requires_verification?: boolean
+          created_by?: string | null
+          completed_at?: string | null
+          verified_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tasks_business_id_department_id_fkey"
+            columns: ["business_id", "department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["business_id", "id"]
+          },
+          {
+            foreignKeyName: "tasks_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_business_id_project_id_fkey"
+            columns: ["business_id", "project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["business_id", "id"]
+          },
+          {
+            foreignKeyName: "tasks_recurrence_source_id_fkey"
+            columns: ["recurrence_source_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      transaction_reversals: {
+        Row: {
+          id: string
+          business_id: string
+          original_transaction_id: string
+          reversal_transaction_id: string
+          reason: string
+          reversed_by: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          original_transaction_id: string
+          reversal_transaction_id: string
+          reason: string
+          reversed_by?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          original_transaction_id?: string
+          reversal_transaction_id?: string
+          reason?: string
+          reversed_by?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transaction_reversals_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transaction_reversals_original_transaction_id_fkey"
+            columns: ["original_transaction_id"]
+            isOneToOne: true
+            referencedRelation: "financial_transactions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transaction_reversals_reversal_transaction_id_fkey"
+            columns: ["reversal_transaction_id"]
+            isOneToOne: false
+            referencedRelation: "financial_transactions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_sessions: {
+        Row: {
+          id: string
+          user_id: string
+          business_id: string | null
+          login_at: string
+          logout_at: string | null
+          device_metadata: Json
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          business_id?: string | null
+          login_at?: string
+          logout_at?: string | null
+          device_metadata?: Json
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          business_id?: string | null
+          login_at?: string
+          logout_at?: string | null
+          device_metadata?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_sessions_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vendors: {
+        Row: {
+          id: string
+          business_id: string
+          name: string
+          contact: string | null
+          email: string | null
+          phone: string | null
+          is_active: boolean
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          name: string
+          contact?: string | null
+          email?: string | null
+          phone?: string | null
+          is_active?: boolean
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          name?: string
+          contact?: string | null
+          email?: string | null
+          phone?: string | null
+          is_active?: boolean
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendors_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      warehouses: {
+        Row: {
+          id: string
+          business_id: string
+          name: string
+          location: string | null
+          status: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          business_id: string
+          name: string
+          location?: string | null
+          status?: string
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          business_id?: string
+          name?: string
+          location?: string | null
+          status?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "warehouses_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: { [_ in never]: never }
     Functions: {
       accept_invitation: { Args: { p_token: string }; Returns: string }
+      act_on_approval: { Args: { p_request_id: string; p_action: string; p_comment?: string }; Returns: Json }
+      add_task_comment: { Args: { p_task_id: string; p_comment: string }; Returns: string }
+      admin_business_list: { Args: Record<PropertyKey, never>; Returns: { id: string; name: string; slug: string; status: Database["public"]["Enums"]["business_status"]; created_at: string; owner_email: string; members: number; plan_name: string; subscription_status: string; current_period_end: string }[] }
+      admin_change_plan: { Args: { p_business_id: string; p_plan_id: string; p_status: string; p_period_end: string }; Returns: undefined }
+      admin_record_payment: { Args: { p_business_id: number; p_amount: string; p_method: string; p_reference: string; p_extend_days?: string }; Returns: string }
+      admin_set_business_status: { Args: { p_business_id: string; p_status: string; p_reason: Database["public"]["Enums"]["business_status"] }; Returns: undefined }
+      admin_user_list: { Args: Record<PropertyKey, never>; Returns: { id: string; full_name: string; email: string; created_at: string; businesses: number; last_login: string; is_platform_admin: boolean }[] }
+      audit_report: { Args: { p_business_id: string; p_from: string; p_to: string }; Returns: Json }
+      cancel_approval: { Args: { p_request_id: string; p_comment?: string }; Returns: undefined }
+      cancel_transaction: { Args: { p_transaction_id: string }; Returns: undefined }
+      close_day: { Args: { p_account_id: string; p_date: string; p_actual_balance: string; p_notes?: string }; Returns: string }
       create_business: { Args: { p_name: string; p_slug: string; p_currency?: string; p_timezone?: string }; Returns: string }
+      create_financial_account: { Args: { p_business_id: string; p_name: string; p_type: string; p_opening_balance?: string; p_bank_name?: string; p_last4?: Database["public"]["Enums"]["fin_account_type"] }; Returns: string }
       create_invitation: { Args: { p_business_id: string; p_email: string; p_role_id: string; p_department_id?: string }; Returns: { invitation_id: string; token: string; expires_at: string }[] }
+      create_support_ticket: { Args: { p_business_id: string; p_subject: string; p_body: string; p_priority?: string }; Returns: string }
+      create_task: { Args: { p_business_id: boolean; p_title: string; p_description?: string; p_priority?: string; p_project_id?: string; p_department_id?: string; p_start_date?: string; p_due_date?: string; p_assignees?: string[]; p_checklist?: string[]; p_recurrence?: string[]; p_requires_verification?: Database["public"]["Enums"]["task_priority"]; p_depends_on?: Database["public"]["Enums"]["task_recurrence"] }; Returns: string }
+      create_transfer: { Args: { p_business_id: string; p_from_account_id: string; p_to_account_id: string; p_amount: string; p_transfer_date: string; p_idempotency_key: string; p_reference?: string }; Returns: { transfer_id: string; status: string }[] }
+      dashboard_summary: { Args: { p_business_id: string }; Returns: Json }
+      employee_activity: { Args: { p_business_id: string; p_from: string; p_to: string }; Returns: { user_id: string; full_name: string; email: string; role_name: string; tasks_created: number; tasks_completed: number; tasks_overdue: number; finance_submitted: number; approvals_processed: number; inventory_operations: number; logins: number; last_login: string; record_changes: number }[] }
+      finance_report: { Args: { p_business_id: string; p_from: string; p_to: string }; Returns: Json }
       get_invitation: { Args: { p_token: string }; Returns: { business_name: string; role_name: string; email: string; expires_at: string; status: string }[] }
+      inventory_report: { Args: { p_business_id: string; p_from: string; p_to: string }; Returns: Json }
+      low_stock_products: { Args: { p_business_id: string }; Returns: { product_id: string; sku: string; name: string; unit: string; minimum_stock: string; on_hand: string }[] }
+      mark_notifications_read: { Args: { p_business_id: string; p_ids?: string[] }; Returns: number }
+      platform_overview: { Args: Record<PropertyKey, never>; Returns: Json }
+      preview_daily_closing: { Args: { p_account_id: string; p_date: string }; Returns: { opening_balance: string; total_income: string; total_expenses: string; transfers_net: string; expected_balance: string }[] }
+      record_access_denied: { Args: { p_business_id: string; p_area: string }; Returns: undefined }
+      record_login: { Args: { p_business_id?: string; p_device?: Json }; Returns: undefined }
+      record_logout: { Args: Record<PropertyKey, never>; Returns: undefined }
+      record_stock_count: { Args: { p_item_id: string; p_actual: string; p_reason?: string }; Returns: undefined }
+      record_stock_movement: { Args: { p_business_id: string; p_kind: string; p_product_id: string; p_warehouse_id: string; p_quantity: string; p_to_warehouse_id?: string; p_reference?: string; p_notes?: string }; Returns: string }
+      record_transaction: { Args: { p_business_id: boolean; p_type: string; p_account_id: string; p_category_id: string; p_amount: string; p_transaction_date: string; p_idempotency_key: string; p_description?: string; p_vendor_id?: string; p_reference?: string; p_submit?: Database["public"]["Enums"]["fin_txn_type"] }; Returns: { transaction_id: string; status: Database["public"]["Enums"]["fin_txn_status"] }[] }
+      refresh_overdue_notifications: { Args: { p_business_id: string }; Returns: number }
+      reply_support_ticket: { Args: { p_ticket_id: string; p_body: string; p_status?: string }; Returns: undefined }
+      request_stock_adjustment: { Args: { p_business_id: string; p_product_id: string; p_warehouse_id: string; p_quantity_change: string; p_reason: string }; Returns: string }
+      reverse_transaction: { Args: { p_transaction_id: string; p_reason: string }; Returns: string }
       revoke_invitation: { Args: { p_invitation_id: string }; Returns: undefined }
+      run_fraud_checks: { Args: { p_business_id: string }; Returns: number }
+      set_opening_stock: { Args: { p_product_id: string; p_warehouse_id: string; p_quantity: string }; Returns: undefined }
+      set_task_assignees: { Args: { p_task_id: string; p_assignees: string[] }; Returns: undefined }
+      start_stock_audit: { Args: { p_warehouse_id: string; p_notes?: string }; Returns: string }
+      submit_stock_audit: { Args: { p_audit_id: string }; Returns: number }
+      submit_transaction: { Args: { p_transaction_id: string }; Returns: Database["public"]["Enums"]["fin_txn_status"] }
+      task_report: { Args: { p_business_id: string; p_from: string; p_to: string }; Returns: Json }
+      toggle_checklist_item: { Args: { p_item_id: boolean; p_completed: string }; Returns: undefined }
+      transition_task: { Args: { p_task_id: string; p_to: string; p_note?: Database["public"]["Enums"]["task_status"] }; Returns: Database["public"]["Enums"]["task_status"] }
+      update_alert_status: { Args: { p_alert_id: string; p_status: string; p_notes?: Database["public"]["Enums"]["alert_status"] }; Returns: undefined }
+      update_finding_status: { Args: { p_finding_id: string; p_status: string; p_resolution?: Database["public"]["Enums"]["finding_status"] }; Returns: undefined }
+      verify_receipt: { Args: { p_transaction_id: string }; Returns: undefined }
+      verify_stock_count: { Args: { p_item_id: string; p_status: string }; Returns: undefined }
     }
     Enums: {
+      alert_severity: "low" | "medium" | "high" | "critical"
+      alert_status: "new" | "under_investigation" | "confirmed_issue" | "false_positive" | "resolved"
+      approval_status: "pending" | "approved" | "rejected" | "changes_requested" | "cancelled"
+      approval_step_status: "waiting" | "pending" | "approved" | "rejected" | "changes_requested" | "skipped"
       business_status: "active" | "suspended" | "closed"
+      closing_status: "pending_approval" | "approved" | "rejected"
+      fin_account_type: "cash" | "bank" | "wallet"
+      fin_entry_kind: "opening" | "income" | "expense" | "transfer_in" | "transfer_out"
+      fin_txn_status: "draft" | "pending_approval" | "changes_requested" | "rejected" | "posted" | "reversed" | "cancelled"
+      fin_txn_type: "income" | "expense"
+      finding_status: "open" | "in_progress" | "resolved" | "accepted_risk"
       invitation_status: "pending" | "accepted" | "revoked"
       membership_status: "active" | "suspended"
+      stock_adjustment_status: "pending_approval" | "posted" | "rejected" | "changes_requested" | "cancelled"
+      stock_audit_status: "in_progress" | "submitted" | "cancelled"
+      stock_movement_type: "opening" | "receive" | "issue" | "transfer_in" | "transfer_out" | "adjustment" | "audit_adjustment"
+      task_priority: "low" | "medium" | "high" | "urgent"
+      task_recurrence: "none" | "daily" | "weekly" | "monthly"
+      task_status: "draft" | "assigned" | "in_progress" | "in_review" | "completed" | "rejected" | "cancelled"
     }
     CompositeTypes: { [_ in never]: never }
   }
