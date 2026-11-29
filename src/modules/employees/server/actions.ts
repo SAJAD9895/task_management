@@ -40,7 +40,7 @@ export async function inviteMember(input: unknown): Promise<ActionResult<{ invit
     p_business_id: ctx.active.business.id,
     p_email: parsed.data.email,
     p_role_id: parsed.data.roleId,
-    p_department_id: parsed.data.departmentId,
+    p_department_id: parsed.data.departmentId ?? undefined,
   })
   const invitation = data?.[0]
   if (error || !invitation) {

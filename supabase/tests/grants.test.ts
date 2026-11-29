@@ -45,7 +45,7 @@ describe("explicit privileges", () => {
     expect(grants).toEqual([])
   })
 
-  it("every RPC is callable by the roles that need it and nothing else", async () => {
+  it("anonymous users can call only the invitation preview; every RPC is open to signed-in users and the service role", async () => {
     const { rows: fns } = await db.query<{ fn: string; anon: boolean; auth: boolean; service: boolean }>(
       `select p.proname as fn,
               has_function_privilege('anon', p.oid, 'EXECUTE') as anon,
@@ -54,12 +54,15 @@ describe("explicit privileges", () => {
        from pg_proc p join pg_namespace n on n.oid = p.pronamespace
        where n.nspname = 'public' order by 1`,
     )
-    expect(fns).toEqual([
-      { fn: "accept_invitation", anon: false, auth: true, service: true },
-      { fn: "create_business", anon: false, auth: true, service: true },
-      { fn: "create_invitation", anon: false, auth: true, service: true },
-      { fn: "get_invitation", anon: true, auth: true, service: true },
-      { fn: "revoke_invitation", anon: false, auth: true, service: true },
-    ])
+    expect(fns.filter((f) => f.anon).map((f) => f.fn)).toEqual(["get_invitation"])
+    expect(fns.filter((f) => !f.auth || !f.service)).toEqual([])
+  })
+
+  it("no private helper is executable by anonymous users", async () => {
+    const { rows } = await db.query<{ fn: string }>(
+      `select p.proname as fn from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+       where n.nspname = 'private' and has_function_privilege('anon', p.oid, 'EXECUTE')`,
+    )
+    expect(rows).toEqual([])
   })
 })
