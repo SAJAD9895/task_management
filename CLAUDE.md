@@ -106,13 +106,28 @@ Vitest + Testing Library, Playwright. Deploy: Vercel + Supabase Cloud.
   no vanity KPIs with fake trends.
 - Accessible: keyboard reachable, visible focus rings, labelled icon buttons, WCAG AA contrast.
 
+## Lessons learned (do not repeat)
+
+- New Supabase projects grant API roles **no** table/function privileges by default. Every
+  migration must `grant` exactly what `authenticated`, `anon` and `service_role` need.
+- Anything that reads the clock or network during render (the Supabase client does) must run
+  after `await connection()`; `createClient()` in `src/lib/supabase/server.ts` already does it.
+- Form schemas run twice (client, then Server Action on the transformed output), so they must
+  be idempotent: accept their own output (use `nullableText`, `.nullish()` ids).
+  `src/modules/__tests__/schema-idempotency.test.ts` must include every new form schema.
+- Menus unmount their content on close: render confirm dialogs outside dropdowns (`ConfirmDialog`).
+- Server-side authorization lives in `src/lib/auth/dal.ts` (`requireBusiness`, `hasPermission`).
+  Never take `business_id` from a request body; use `ctx.active.business.id`.
+
 ## Testing requirements
 
 - `npm run typecheck`, `npm run lint`, `npm test` must pass before a phase is called done.
 - Unit tests (Vitest) for pure logic: formatting, permission maps, financial/stock calculations.
 - Component tests for shared and shell components.
 - Database tests for every RLS policy and posting function, including cross-tenant access
-  attempts (a user of Business A must get zero rows / an error for Business B).
+  attempts (a user of Business A must get zero rows / an error for Business B). They run in
+  PGlite against the real migration files (`supabase/tests/helpers/db.ts`); use `as(db, user, …)`.
+- After applying migrations to Supabase, run `npm run db:smoke` (rolled back, safe on production).
 - Playwright for critical flows (auth, business switching, posting, approvals) from Phase 2 on.
 - Never claim production readiness until all critical tests pass. Report failures honestly.
 
@@ -133,5 +148,8 @@ npm run typecheck    # tsc --noEmit
 npm run lint         # eslint (zero warnings)
 npm test             # vitest run
 npm run test:e2e     # playwright (builds + serves on :3100)
+npm run test:e2e:live # full journey on the live Supabase project (creates closed E2E data)
+npm run db:push      # apply new migrations to Supabase
+npm run db:smoke     # live isolation smoke test (rolled back)
 npm run format       # prettier --write
 ```

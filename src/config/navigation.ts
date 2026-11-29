@@ -18,6 +18,8 @@ import {
   Layers,
 } from "lucide-react"
 
+import { can, type Permission } from "./permissions"
+
 /**
  * Single source of truth for both application shells.
  *
@@ -25,15 +27,21 @@ import {
  * Routes whose phase has not shipped render an honest "not built yet" page via the
  * catch-all route, so navigation never dead-ends and never shows fake data.
  *
- * Permission gating of items is added in Phase 2 (`permission` key).
+ * `permission` hides an entry from users who hold none of the listed permissions.
+ * Hiding is convenience only — pages, Server Actions and RLS enforce access.
  */
 export type Phase = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
+
+/** Highest blueprint phase whose screens are built. Later phases render placeholders. */
+export const COMPLETED_PHASE: Phase = 2
 
 export type NavLink = {
   title: string
   href: string
   phase: Phase
   description?: string
+  /** Visible when the user holds ANY of these. Omit for everyone. */
+  permission?: Permission | Permission[]
 }
 
 export type NavSection = {
@@ -43,6 +51,7 @@ export type NavSection = {
   href?: string
   phase?: Phase
   description?: string
+  permission?: Permission | Permission[]
   items?: NavLink[]
 }
 
@@ -72,37 +81,82 @@ export const tenantNavigation: NavGroup[] = [
         items: [
           { title: "All Tasks", href: "/tasks", phase: 4 },
           { title: "My Tasks", href: "/tasks/mine", phase: 4 },
-          { title: "Team Tasks", href: "/tasks/team", phase: 4 },
+          { title: "Team Tasks", href: "/tasks/team", phase: 4, permission: "tasks.view_all" },
           { title: "Projects", href: "/tasks/projects", phase: 4 },
           { title: "Calendar", href: "/tasks/calendar", phase: 4 },
-          { title: "Task Reports", href: "/tasks/reports", phase: 4 },
+          { title: "Task Reports", href: "/tasks/reports", phase: 4, permission: "reports.view" },
         ],
       },
       {
         title: "Daily Finance",
         icon: Wallet,
         items: [
-          { title: "Finance Overview", href: "/finance", phase: 5 },
-          { title: "Income", href: "/finance/income", phase: 5 },
-          { title: "Expenses", href: "/finance/expenses", phase: 5 },
-          { title: "Accounts", href: "/finance/accounts", phase: 5 },
-          { title: "Transfers", href: "/finance/transfers", phase: 5 },
-          { title: "Daily Closing", href: "/finance/daily-closing", phase: 5 },
-          { title: "Transactions", href: "/finance/transactions", phase: 5 },
-          { title: "Financial Reports", href: "/finance/reports", phase: 5 },
+          { title: "Finance Overview", href: "/finance", phase: 5, permission: "finance.view" },
+          { title: "Income", href: "/finance/income", phase: 5, permission: ["finance.view", "finance.create"] },
+          { title: "Expenses", href: "/finance/expenses", phase: 5, permission: ["finance.view", "finance.create"] },
+          { title: "Accounts", href: "/finance/accounts", phase: 5, permission: ["finance.view", "finance.manage"] },
+          { title: "Transfers", href: "/finance/transfers", phase: 5, permission: ["finance.view", "finance.manage"] },
+          {
+            title: "Daily Closing",
+            href: "/finance/daily-closing",
+            phase: 5,
+            permission: ["finance.view", "finance.manage"],
+          },
+          { title: "Transactions", href: "/finance/transactions", phase: 5, permission: "finance.view" },
+          {
+            title: "Financial Reports",
+            href: "/finance/reports",
+            phase: 5,
+            permission: ["finance.view", "reports.view"],
+          },
         ],
       },
       {
         title: "Inventory",
         icon: Boxes,
         items: [
-          { title: "Products", href: "/inventory/products", phase: 6 },
-          { title: "Categories", href: "/inventory/categories", phase: 6 },
-          { title: "Warehouses", href: "/inventory/warehouses", phase: 6 },
-          { title: "Stock Management", href: "/inventory/stock", phase: 6 },
-          { title: "Stock Movements", href: "/inventory/movements", phase: 6 },
-          { title: "Stock Adjustments", href: "/inventory/adjustments", phase: 6 },
-          { title: "Inventory Audits", href: "/inventory/audits", phase: 6 },
+          {
+            title: "Products",
+            href: "/inventory/products",
+            phase: 6,
+            permission: ["inventory.view", "inventory.operate", "inventory.manage"],
+          },
+          {
+            title: "Categories",
+            href: "/inventory/categories",
+            phase: 6,
+            permission: ["inventory.view", "inventory.manage"],
+          },
+          {
+            title: "Warehouses",
+            href: "/inventory/warehouses",
+            phase: 6,
+            permission: ["inventory.view", "inventory.manage"],
+          },
+          {
+            title: "Stock Management",
+            href: "/inventory/stock",
+            phase: 6,
+            permission: ["inventory.view", "inventory.operate", "inventory.manage"],
+          },
+          {
+            title: "Stock Movements",
+            href: "/inventory/movements",
+            phase: 6,
+            permission: ["inventory.view", "inventory.operate", "inventory.manage"],
+          },
+          {
+            title: "Stock Adjustments",
+            href: "/inventory/adjustments",
+            phase: 6,
+            permission: ["inventory.operate", "inventory.manage"],
+          },
+          {
+            title: "Inventory Audits",
+            href: "/inventory/audits",
+            phase: 6,
+            permission: ["inventory.manage", "audit.view"],
+          },
         ],
       },
     ],
@@ -114,34 +168,49 @@ export const tenantNavigation: NavGroup[] = [
         title: "Approvals",
         icon: ClipboardCheck,
         items: [
-          { title: "Pending Approvals", href: "/approvals", phase: 7 },
-          { title: "Approved Requests", href: "/approvals/approved", phase: 7 },
-          { title: "Rejected Requests", href: "/approvals/rejected", phase: 7 },
-          { title: "Approval Rules", href: "/approvals/rules", phase: 7 },
+          {
+            title: "Pending Approvals",
+            href: "/approvals",
+            phase: 7,
+            permission: ["approvals.act", "approvals.configure"],
+          },
+          {
+            title: "Approved Requests",
+            href: "/approvals/approved",
+            phase: 7,
+            permission: ["approvals.act", "approvals.configure"],
+          },
+          {
+            title: "Rejected Requests",
+            href: "/approvals/rejected",
+            phase: 7,
+            permission: ["approvals.act", "approvals.configure"],
+          },
+          { title: "Approval Rules", href: "/approvals/rules", phase: 7, permission: "approvals.configure" },
         ],
       },
       {
         title: "Auditing",
         icon: ShieldCheck,
         items: [
-          { title: "Audit Dashboard", href: "/auditing", phase: 8 },
-          { title: "Financial Auditing", href: "/auditing/financial", phase: 8 },
-          { title: "Employee Activity", href: "/auditing/activity", phase: 8 },
-          { title: "Inventory Auditing", href: "/auditing/inventory", phase: 8 },
-          { title: "Audit Logs", href: "/auditing/logs", phase: 8 },
-          { title: "Fraud Alerts", href: "/auditing/alerts", phase: 8 },
-          { title: "Audit Findings", href: "/auditing/findings", phase: 8 },
+          { title: "Audit Dashboard", href: "/auditing", phase: 8, permission: "audit.view" },
+          { title: "Financial Auditing", href: "/auditing/financial", phase: 8, permission: "audit.view" },
+          { title: "Employee Activity", href: "/auditing/activity", phase: 8, permission: "audit.view" },
+          { title: "Inventory Auditing", href: "/auditing/inventory", phase: 8, permission: "audit.view" },
+          { title: "Audit Logs", href: "/auditing/logs", phase: 8, permission: "audit.view" },
+          { title: "Fraud Alerts", href: "/auditing/alerts", phase: 8, permission: "audit.view" },
+          { title: "Audit Findings", href: "/auditing/findings", phase: 8, permission: ["audit.view", "audit.manage"] },
         ],
       },
       {
         title: "Reports",
         icon: BarChart3,
         items: [
-          { title: "Task Reports", href: "/reports/tasks", phase: 4 },
-          { title: "Financial Reports", href: "/reports/financial", phase: 5 },
-          { title: "Inventory Reports", href: "/reports/inventory", phase: 6 },
-          { title: "Employee Reports", href: "/reports/employees", phase: 8 },
-          { title: "Audit Reports", href: "/reports/audit", phase: 8 },
+          { title: "Task Reports", href: "/reports/tasks", phase: 4, permission: "reports.view" },
+          { title: "Financial Reports", href: "/reports/financial", phase: 5, permission: "reports.view" },
+          { title: "Inventory Reports", href: "/reports/inventory", phase: 6, permission: "reports.view" },
+          { title: "Employee Reports", href: "/reports/employees", phase: 8, permission: "reports.view" },
+          { title: "Audit Reports", href: "/reports/audit", phase: 8, permission: ["reports.view", "audit.view"] },
         ],
       },
     ],
@@ -153,19 +222,24 @@ export const tenantNavigation: NavGroup[] = [
         title: "Employees",
         icon: Users,
         items: [
-          { title: "Employee List", href: "/employees", phase: 2 },
-          { title: "Departments", href: "/employees/departments", phase: 2 },
-          { title: "Roles and Permissions", href: "/employees/roles", phase: 2 },
+          { title: "Employee List", href: "/employees", phase: 2, permission: "members.view" },
+          {
+            title: "Departments",
+            href: "/employees/departments",
+            phase: 2,
+            permission: ["members.view", "departments.manage"],
+          },
+          { title: "Roles and Permissions", href: "/employees/roles", phase: 2, permission: "roles.manage" },
         ],
       },
       {
         title: "Settings",
         icon: Settings,
         items: [
-          { title: "Business Profile", href: "/settings/profile", phase: 2 },
-          { title: "Business Settings", href: "/settings/business", phase: 2 },
-          { title: "Financial Settings", href: "/settings/financial", phase: 5 },
-          { title: "Categories", href: "/settings/categories", phase: 5 },
+          { title: "Business Profile", href: "/settings/profile", phase: 2, permission: "business.manage" },
+          { title: "Business Settings", href: "/settings/business", phase: 2, permission: "business.manage" },
+          { title: "Financial Settings", href: "/settings/financial", phase: 5, permission: "finance.manage" },
+          { title: "Categories", href: "/settings/categories", phase: 5, permission: "finance.manage" },
           { title: "Notifications", href: "/settings/notifications", phase: 7 },
           { title: "Security", href: "/settings/security", phase: 2 },
         ],
@@ -271,13 +345,38 @@ export function isActivePath(pathname: string, href: string, allHrefs: string[])
 }
 
 /**
- * Static params for a catch-all placeholder route: every known path under `base`,
- * minus paths that have a dedicated page of their own.
+ * Static params for a catch-all placeholder route: every not-yet-built path under
+ * `base`, minus paths that have a dedicated page of their own.
  */
 export function placeholderSlugs(groups: NavGroup[], base: string, dedicated: string[]): { slug: string[] }[] {
   const prefix = base === "/" ? "/" : `${base}/`
   return [...flattenNavigation(groups), ...(base === "/" ? auxiliaryRoutes : [])]
+    .filter((route) => route.phase > COMPLETED_PHASE) // built phases have real pages
     .map((route) => route.href)
     .filter((href) => href.startsWith(prefix) && !dedicated.includes(href))
     .map((href) => ({ slug: href.slice(prefix.length).split("/") }))
+}
+
+export type NavAccess = { roleKey: string; permissions: readonly string[] } | null
+
+function visible(permission: Permission | Permission[] | undefined, access: NavAccess): boolean {
+  if (!permission) return true
+  return can(access, permission)
+}
+
+/** Navigation filtered to what the user may see. Sections without visible items disappear. */
+export function filterNavigation(groups: NavGroup[], access: NavAccess): NavGroup[] {
+  return groups
+    .map((group) => ({
+      ...group,
+      sections: group.sections
+        .filter((section) => visible(section.permission, access))
+        .map((section) =>
+          section.items
+            ? { ...section, items: section.items.filter((item) => visible(item.permission, access)) }
+            : section,
+        )
+        .filter((section) => !section.items || section.items.length > 0),
+    }))
+    .filter((group) => group.sections.length > 0)
 }

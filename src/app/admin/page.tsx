@@ -1,6 +1,8 @@
 import { ModulePlaceholder } from "@/components/shared/module-placeholder"
+import { requirePlatformAdmin } from "@/lib/auth/platform"
 
-export default function PlatformDashboardPage() {
+export default async function PlatformDashboardPage() {
+  await requirePlatformAdmin()
   return (
     <ModulePlaceholder
       title="Platform Dashboard"

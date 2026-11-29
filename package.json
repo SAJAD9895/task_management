@@ -12,7 +12,11 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:push": "bash scripts/db.sh push",
+    "db:smoke": "bash scripts/db.sh smoke",
+    "db:types": "bash scripts/db.sh types",
+    "test:e2e:live": "E2E_LIVE=1 playwright test live-tenant --project=desktop"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.9",
@@ -39,6 +43,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@testing-library/jest-dom": "^8.0.0",

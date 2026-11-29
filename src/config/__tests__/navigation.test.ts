@@ -5,6 +5,7 @@ import {
   auxiliaryRoutes,
   findRoute,
   flattenNavigation,
+  filterNavigation,
   isActivePath,
   placeholderSlugs,
   tenantNavigation,
@@ -79,8 +80,11 @@ describe("placeholderSlugs", () => {
   it("lists tenant placeholder paths without the dedicated dashboard page", () => {
     const slugs = placeholderSlugs(tenantNavigation, "/", ["/dashboard"]).map((p) => p.slug.join("/"))
     expect(slugs).toContain("finance/daily-closing")
-    expect(slugs).toContain("businesses/new")
     expect(slugs).not.toContain("dashboard")
+    // Phase 2 screens are built, so they are real pages rather than placeholders.
+    expect(slugs).not.toContain("businesses/new")
+    expect(slugs).not.toContain("employees")
+    expect(slugs).not.toContain("settings/security")
     expect(slugs.some((s) => s.startsWith("admin"))).toBe(false)
   })
 
@@ -89,5 +93,46 @@ describe("placeholderSlugs", () => {
     expect(slugs).toContain("plans")
     expect(slugs).toContain("businesses/details")
     expect(slugs).not.toContain("")
+  })
+})
+
+describe("filterNavigation", () => {
+  const titles = (groups: ReturnType<typeof filterNavigation>) =>
+    groups.flatMap((g) => g.sections.flatMap((s) => [s.title, ...(s.items ?? []).map((i) => `${s.title}/${i.title}`)]))
+
+  it("shows everything to an owner", () => {
+    const all = titles(filterNavigation(tenantNavigation, { roleKey: "owner", permissions: [] }))
+    expect(all).toContain("Employees/Roles and Permissions")
+    expect(all).toContain("Auditing/Audit Logs")
+  })
+
+  it("hides sections an employee cannot use and keeps personal ones", () => {
+    const visible = titles(filterNavigation(tenantNavigation, { roleKey: "employee", permissions: ["finance.create"] }))
+    expect(visible).toContain("Task Management/My Tasks")
+    expect(visible).toContain("Daily Finance/Expenses")
+    expect(visible).toContain("Settings/Security")
+    expect(visible).not.toContain("Task Management/Team Tasks")
+    expect(visible).not.toContain("Daily Finance/Transactions")
+    expect(visible.some((t) => t.startsWith("Auditing"))).toBe(false)
+    expect(visible.some((t) => t.startsWith("Employees"))).toBe(false)
+    expect(visible).not.toContain("Settings/Business Profile")
+  })
+
+  it("gives an auditor audit views but not role management", () => {
+    const visible = titles(
+      filterNavigation(tenantNavigation, {
+        roleKey: "auditor",
+        permissions: ["members.view", "finance.view", "inventory.view", "audit.view", "audit.manage", "reports.view"],
+      }),
+    )
+    expect(visible).toContain("Auditing/Audit Logs")
+    expect(visible).toContain("Employees/Employee List")
+    expect(visible).not.toContain("Employees/Roles and Permissions")
+  })
+
+  it("shows only permission-free entries when there is no active business", () => {
+    const visible = titles(filterNavigation(tenantNavigation, null))
+    expect(visible).toContain("Dashboard")
+    expect(visible.some((t) => t.startsWith("Auditing"))).toBe(false)
   })
 })

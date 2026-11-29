@@ -2,6 +2,8 @@
 
 import Link from "next/link"
 import { Building2, Check, ChevronsUpDown, Plus } from "lucide-react"
+import { useTransition } from "react"
+import { toast } from "sonner"
 
 import {
   DropdownMenu,
@@ -19,11 +21,10 @@ type BusinessSwitcherProps = {
   businesses: ShellBusiness[]
   activeBusinessId: string | null
   /**
-   * Called with the chosen business id. The server action behind it (Phase 2)
-   * re-checks membership; the id is never trusted on its own.
+   * Server Action called with the chosen business id. It re-checks membership on
+   * the server; the id is never trusted on its own.
    */
-  onSwitch?: (businessId: string) => void
-  pending?: boolean
+  onSwitch?: (businessId: string) => Promise<{ ok: boolean; error?: string } | void>
 }
 
 function BusinessMark({ business }: { business: ShellBusiness | undefined }) {
@@ -34,8 +35,16 @@ function BusinessMark({ business }: { business: ShellBusiness | undefined }) {
   )
 }
 
-export function BusinessSwitcher({ businesses, activeBusinessId, onSwitch, pending }: BusinessSwitcherProps) {
+export function BusinessSwitcher({ businesses, activeBusinessId, onSwitch }: BusinessSwitcherProps) {
   const { isMobile } = useSidebar()
+  const [pending, startTransition] = useTransition()
+  const choose = (businessId: string) => {
+    if (!onSwitch) return
+    startTransition(async () => {
+      const result = await onSwitch(businessId)
+      if (result && !result.ok) toast.error(result.error ?? "Couldn't switch business.")
+    })
+  }
   const active = businesses.find((b) => b.id === activeBusinessId) ?? businesses[0]
 
   if (businesses.length === 0) {
@@ -71,7 +80,9 @@ export function BusinessSwitcher({ businesses, activeBusinessId, onSwitch, pendi
               <BusinessMark business={active} />
               <span className="grid flex-1 text-left leading-tight">
                 <span className="truncate text-sm font-medium">{active?.name}</span>
-                <span className="truncate text-xs text-muted-foreground">{active ? ROLE_LABELS[active.role] : ""}</span>
+                <span className="truncate text-xs text-muted-foreground">
+                  {active ? (active.roleName ?? ROLE_LABELS[active.role]) : ""}
+                </span>
               </span>
               <ChevronsUpDown className="ml-auto size-4 text-muted-foreground" aria-hidden />
             </SidebarMenuButton>
@@ -90,7 +101,7 @@ export function BusinessSwitcher({ businesses, activeBusinessId, onSwitch, pendi
                   key={business.id}
                   disabled={pending}
                   onSelect={() => {
-                    if (!isActive) onSwitch?.(business.id)
+                    if (!isActive) choose(business.id)
                   }}
                   className="gap-2"
                 >
@@ -98,7 +109,9 @@ export function BusinessSwitcher({ businesses, activeBusinessId, onSwitch, pendi
                     {initials(business.name)}
                   </span>
                   <span className="flex-1 truncate">{business.name}</span>
-                  <span className="text-xs text-muted-foreground">{ROLE_LABELS[business.role]}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {business.roleName ?? ROLE_LABELS[business.role]}
+                  </span>
                   {isActive ? <Check className="size-4" aria-label="Current business" /> : null}
                 </DropdownMenuItem>
               )

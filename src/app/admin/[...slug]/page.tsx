@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 
 import { ModulePlaceholder } from "@/components/shared/module-placeholder"
 import { adminNavigation, findRoute, placeholderSlugs } from "@/config/navigation"
+import { requirePlatformAdmin } from "@/lib/auth/platform"
 
 export function generateStaticParams() {
   return placeholderSlugs(adminNavigation, "/admin", ["/admin"])
@@ -21,5 +22,6 @@ export async function generateMetadata(props: PageProps<"/admin/[...slug]">): Pr
 export default async function PlannedAdminPage(props: PageProps<"/admin/[...slug]">) {
   const route = await resolve(props)
   if (!route) notFound()
+  await requirePlatformAdmin()
   return <ModulePlaceholder title={route.title} phase={route.phase} section={route.section} />
 }

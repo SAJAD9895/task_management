@@ -1,4 +1,4 @@
-import { AlertTriangle, Inbox, type LucideIcon } from "lucide-react"
+import { AlertTriangle, Inbox, Lock, type LucideIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
@@ -76,5 +76,17 @@ export function LoadingState({ rows = 6, className }: { rows?: number; className
         ))}
       </div>
     </div>
+  )
+}
+
+/** Shown when the user is signed in but their role lacks the permission for a screen. */
+export function NoAccessState({ className }: { className?: string }) {
+  return (
+    <EmptyState
+      icon={Lock}
+      title="You don't have access to this page"
+      description="Your role in this business doesn't include this area. Ask an owner if you need access."
+      className={className}
+    />
   )
 }

@@ -14,6 +14,8 @@ export type ShellBusiness = {
   name: string
   logoUrl: string | null
   role: BusinessRole
+  /** Display name of the user's role (custom roles have their own names). */
+  roleName?: string
 }
 
 export type ShellNotification = {

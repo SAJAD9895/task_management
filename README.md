@@ -7,8 +7,9 @@ approvals, auditing and fraud detection, plus a separate Super Admin console for
 - Build progress and known gaps: [`docs/PHASES.md`](docs/PHASES.md)
 - Engineering rules (architecture, security, UI, testing): [`CLAUDE.md`](CLAUDE.md)
 
-**Status:** Phase 1 (foundation and app shell) is complete. Authentication, the database and all
-business modules are not built yet — see the phase tracker.
+**Status:** Phases 0–2 are complete: foundation, authentication and multi-tenancy (businesses,
+employees, roles and permissions, invitations, audit log), running on Supabase. Business modules
+(dashboard data, tasks, finance, inventory, …) come next. See the phase tracker.
 
 ## Stack
 
@@ -22,11 +23,13 @@ Requirements: Node.js 20.9+ (developed on Node 24) and npm.
 
 ```bash
 npm install
-cp .env.example .env.local   # Supabase values are needed from Phase 2 onward
+cp .env.example .env.local   # fill in the Supabase values — see docs/SUPABASE_SETUP.md
+npm run db:push              # create the schema in your Supabase project (first time)
 npm run dev                  # http://localhost:3000
 ```
 
-The app runs without Supabase configured during Phase 1; it shows the signed-out shell.
+Register, confirm your email, then create your business. Supabase setup, dashboard settings
+and how to become a platform admin: [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md).
 
 ## Scripts
 
@@ -46,20 +49,27 @@ First Playwright run: `npx playwright install chromium`.
 
 ```
 src/app/(app)/        Tenant application (Owner, Manager, Employee, Auditor)
+src/app/(auth)/       Sign-in, registration, password reset, onboarding, invitations
 src/app/admin/        Super Admin application
+src/proxy.ts          Session refresh + optimistic auth redirects
+src/lib/auth/         Data Access Layer: current user, active business, permissions
+src/modules/          auth, businesses, employees, settings (more per phase)
 src/components/shell/ Sidebar, topbar, business switcher, user menu, notifications
 src/components/shared Page layout, states, DataTable, Money, form fields
 src/components/ui/    shadcn/ui primitives
 src/config/           Navigation (single source for both apps) and app identity
 src/lib/              Supabase clients, env, formatting, validation
 tests/e2e/            Playwright tests
-docs/                 Blueprint and phase tracker
+supabase/migrations/  SQL migrations (the only way the schema changes)
+supabase/tests/       Database tests (PGlite) + live smoke test
+docs/                 Blueprint, phase tracker, Supabase setup
 ```
-
-Business modules will live in `src/modules/<module>/` from Phase 4 onward.
 
 ## Security notes
 
 - `SUPABASE_SERVICE_ROLE_KEY` is server-only and read in exactly one file
   (`src/lib/supabase/admin.ts`, guarded by `server-only`). Never prefix it with `NEXT_PUBLIC_`.
 - Money is handled as decimal strings end to end (`NUMERIC(18,2)` in Postgres); never as JS floats.
+- Tenant isolation is enforced by Row Level Security on every table and re-checked in the
+  Data Access Layer and Server Actions; the browser never chooses which business it acts on.
+- The audit log is append-only at the database level (no role can update or delete it).

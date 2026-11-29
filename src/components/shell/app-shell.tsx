@@ -4,7 +4,9 @@ import { ShieldHalf } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar"
 import { getShellContext } from "@/lib/shell-context"
-import { AppSidebar, type ShellVariant } from "./app-sidebar"
+import { signOut } from "@/modules/auth/server/actions"
+import { switchBusiness } from "@/modules/businesses/server/actions"
+import { AppSidebar, SidebarNavMenu, SidebarNavSkeleton, type ShellVariant } from "./app-sidebar"
 import { BusinessSwitcher } from "./business-switcher"
 import { NotificationsMenu } from "./notifications-menu"
 import { PersistedSidebarProvider } from "./persisted-sidebar-provider"
@@ -50,7 +52,18 @@ function SwitcherSkeleton() {
 
 async function TenantSwitcher() {
   const shell = await getShellContext()
-  return <BusinessSwitcher businesses={shell.businesses} activeBusinessId={shell.activeBusinessId} />
+  return (
+    <BusinessSwitcher
+      businesses={shell.businesses}
+      activeBusinessId={shell.activeBusinessId}
+      onSwitch={switchBusiness}
+    />
+  )
+}
+
+async function TenantNav() {
+  const shell = await getShellContext()
+  return <SidebarNavMenu variant="tenant" access={shell.access} />
 }
 
 async function AccountArea() {
@@ -58,7 +71,7 @@ async function AccountArea() {
   return (
     <>
       {shell.user ? <NotificationsMenu notifications={shell.notifications} unreadCount={shell.unreadCount} /> : null}
-      <UserMenu user={shell.user} />
+      <UserMenu user={shell.user} onSignOut={signOut} />
     </>
   )
 }
@@ -75,7 +88,18 @@ export function AppShell({ variant, children }: { variant: ShellVariant; childre
 
   return (
     <PersistedSidebarProvider>
-      <AppSidebar variant={variant} header={header} />
+      <AppSidebar
+        header={header}
+        nav={
+          variant === "admin" ? (
+            <SidebarNavMenu variant="admin" access="all" />
+          ) : (
+            <Suspense fallback={<SidebarNavSkeleton />}>
+              <TenantNav />
+            </Suspense>
+          )
+        }
+      />
       <SidebarInset className="min-w-0 bg-background">
         <Topbar
           variant={variant}

@@ -84,7 +84,7 @@ export function DataTable<TData extends RowData>({
                   <TableHead
                     key={header.id}
                     aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined}
-                    className="h-10 text-xs font-medium tracking-wide text-muted-foreground uppercase"
+                    className="h-10 text-xs font-medium text-muted-foreground"
                   >
                     {sortable && !header.isPlaceholder ? (
                       <button

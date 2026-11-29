@@ -5,3 +5,5 @@ src/components/ui
 docs/BLUEPRINT.md
 playwright-report
 test-results
+.claude
+supabase/.temp

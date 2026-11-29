@@ -6,6 +6,7 @@ import type { z } from "zod"
 
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 
 /**
@@ -23,8 +24,9 @@ export function useZodForm<TSchema extends z.ZodType<FieldValues, FieldValues>>(
   })
 }
 
-type BaseFieldProps<TValues extends FieldValues> = {
-  control: Control<TValues>
+/** TOut is the schema's output type (it differs from TValues when the schema transforms). */
+type BaseFieldProps<TValues extends FieldValues, TOut extends FieldValues = TValues> = {
+  control: Control<TValues, unknown, TOut>
   name: FieldPath<TValues>
   label: string
   description?: string
@@ -32,14 +34,14 @@ type BaseFieldProps<TValues extends FieldValues> = {
   disabled?: boolean
 }
 
-type TextFieldProps<TValues extends FieldValues> = BaseFieldProps<TValues> & {
+type TextFieldProps<TValues extends FieldValues, TOut extends FieldValues = TValues> = BaseFieldProps<TValues, TOut> & {
   type?: "text" | "email" | "password" | "tel" | "url" | "search"
   autoComplete?: string
   /** Use "decimal" for money inputs: they stay strings end to end. */
   inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"]
 }
 
-export function TextField<TValues extends FieldValues>({
+export function TextField<TValues extends FieldValues, TOut extends FieldValues = TValues>({
   control,
   name,
   label,
@@ -49,7 +51,7 @@ export function TextField<TValues extends FieldValues>({
   type = "text",
   autoComplete,
   inputMode,
-}: TextFieldProps<TValues>) {
+}: TextFieldProps<TValues, TOut>) {
   return (
     <Controller
       control={control}
@@ -83,7 +85,7 @@ export function TextField<TValues extends FieldValues>({
   )
 }
 
-export function TextAreaField<TValues extends FieldValues>({
+export function TextAreaField<TValues extends FieldValues, TOut extends FieldValues = TValues>({
   control,
   name,
   label,
@@ -91,7 +93,7 @@ export function TextAreaField<TValues extends FieldValues>({
   placeholder,
   disabled,
   rows = 4,
-}: BaseFieldProps<TValues> & { rows?: number }) {
+}: BaseFieldProps<TValues, TOut> & { rows?: number }) {
   return (
     <Controller
       control={control}
@@ -113,6 +115,57 @@ export function TextAreaField<TValues extends FieldValues>({
             />
             {description ? <FieldDescription>{description}</FieldDescription> : null}
             {fieldState.error ? <FieldError id={`${id}-error`}>{fieldState.error.message}</FieldError> : null}
+          </Field>
+        )
+      }}
+    />
+  )
+}
+
+type SelectOption = { value: string; label: string }
+
+/** Select bound to a form field. `emptyLabel` adds a "none" option that maps to "". */
+export function SelectField<TValues extends FieldValues, TOut extends FieldValues = TValues>({
+  control,
+  name,
+  label,
+  description,
+  disabled,
+  options,
+  placeholder = "Select…",
+  emptyLabel,
+}: BaseFieldProps<TValues, TOut> & { options: SelectOption[]; emptyLabel?: string }) {
+  const NONE = "__none__"
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field, fieldState }) => {
+        const id = `field-${name}`
+        const value = field.value ? String(field.value) : emptyLabel ? NONE : ""
+        return (
+          <Field data-invalid={fieldState.invalid || undefined}>
+            <FieldLabel htmlFor={id}>{label}</FieldLabel>
+            <Select value={value} onValueChange={(v) => field.onChange(v === NONE ? "" : v)} disabled={disabled}>
+              <SelectTrigger
+                id={id}
+                className="w-full"
+                aria-invalid={fieldState.invalid || undefined}
+                onBlur={field.onBlur}
+              >
+                <SelectValue placeholder={placeholder} />
+              </SelectTrigger>
+              <SelectContent>
+                {emptyLabel ? <SelectItem value={NONE}>{emptyLabel}</SelectItem> : null}
+                {options.map((o) => (
+                  <SelectItem key={o.value} value={o.value}>
+                    {o.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {description ? <FieldDescription>{description}</FieldDescription> : null}
+            {fieldState.error ? <FieldError>{fieldState.error.message}</FieldError> : null}
           </Field>
         )
       }}

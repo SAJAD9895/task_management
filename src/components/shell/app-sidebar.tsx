@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import { ChevronRight } from "lucide-react"
 import { useMemo } from "react"
 
+import { Skeleton } from "@/components/ui/skeleton"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import {
   DropdownMenu,
@@ -30,9 +31,11 @@ import {
 } from "@/components/ui/sidebar"
 import {
   adminNavigation,
+  filterNavigation,
   flattenNavigation,
   isActivePath,
   tenantNavigation,
+  type NavAccess,
   type NavSection,
 } from "@/config/navigation"
 
@@ -41,41 +44,70 @@ export type ShellVariant = "tenant" | "admin"
 const NAVIGATION = { tenant: tenantNavigation, admin: adminNavigation } as const
 
 type AppSidebarProps = {
-  variant: ShellVariant
   /** Rendered in the sidebar header — the business switcher or the platform badge. */
   header: React.ReactNode
+  /** The navigation, usually <SidebarNavMenu> streamed in once access is known. */
+  nav: React.ReactNode
 }
 
-export function AppSidebar({ variant, header }: AppSidebarProps) {
+export function AppSidebar({ header, nav }: AppSidebarProps) {
+  return (
+    <Sidebar collapsible="icon">
+      <SidebarHeader className="border-b border-sidebar-border">{header}</SidebarHeader>
+      <SidebarContent className="gap-0 py-1">{nav}</SidebarContent>
+      <SidebarRail />
+    </Sidebar>
+  )
+}
+
+/**
+ * Navigation filtered by the user's permissions. Receives plain access data
+ * (icons are components and cannot cross the server/client boundary).
+ * `access: null` shows every entry — used for the Super Admin console.
+ */
+export function SidebarNavMenu({ variant, access }: { variant: ShellVariant; access: NavAccess | "all" }) {
   const pathname = usePathname()
-  const groups = NAVIGATION[variant]
+  const groups = useMemo(
+    () => (access === "all" ? NAVIGATION[variant] : filterNavigation(NAVIGATION[variant], access)),
+    [variant, access],
+  )
   const allHrefs = useMemo(() => flattenNavigation(groups).map((r) => r.href), [groups])
   const isActive = (href: string) => isActivePath(pathname, href, allHrefs)
 
   return (
-    <Sidebar collapsible="icon">
-      <SidebarHeader className="border-b border-sidebar-border">{header}</SidebarHeader>
-      <SidebarContent className="gap-0 py-1">
-        <nav aria-label={variant === "admin" ? "Platform navigation" : "Main navigation"} className="flex flex-col">
-          {groups.map((group, index) => (
-            <SidebarGroup key={group.label ?? index}>
-              {group.label ? (
-                // In the icon rail the label is invisible but still overlaps the item above; let clicks through.
-                <SidebarGroupLabel className="group-data-[collapsible=icon]:pointer-events-none">
-                  {group.label}
-                </SidebarGroupLabel>
-              ) : null}
-              <SidebarMenu>
-                {group.sections.map((section) => (
-                  <NavSectionItem key={section.title} section={section} isActive={isActive} />
-                ))}
-              </SidebarMenu>
-            </SidebarGroup>
-          ))}
-        </nav>
-      </SidebarContent>
-      <SidebarRail />
-    </Sidebar>
+    <nav aria-label={variant === "admin" ? "Platform navigation" : "Main navigation"} className="flex flex-col">
+      {groups.map((group, index) => (
+        <SidebarGroup key={group.label ?? index}>
+          {group.label ? (
+            // In the icon rail the label is invisible but still overlaps the item above; let clicks through.
+            <SidebarGroupLabel className="group-data-[collapsible=icon]:pointer-events-none">
+              {group.label}
+            </SidebarGroupLabel>
+          ) : null}
+          <SidebarMenu>
+            {group.sections.map((section) => (
+              <NavSectionItem key={section.title} section={section} isActive={isActive} />
+            ))}
+          </SidebarMenu>
+        </SidebarGroup>
+      ))}
+    </nav>
+  )
+}
+
+/** Placeholder rows while access is being resolved (fixed widths: prerender-safe). */
+const SKELETON_WIDTHS = ["70%", "55%", "80%", "60%", "75%", "50%", "65%", "85%", "58%"]
+
+export function SidebarNavSkeleton() {
+  return (
+    <div className="grid gap-1 p-2" aria-hidden>
+      {SKELETON_WIDTHS.map((width, i) => (
+        <div key={i} className="flex h-8 items-center gap-2 rounded-md px-2">
+          <Skeleton className="size-4 rounded-md" />
+          <Skeleton className="h-4 group-data-[collapsible=icon]:hidden" style={{ width }} />
+        </div>
+      ))}
+    </div>
   )
 }
 

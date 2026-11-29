@@ -1,70 +1,54 @@
 import { expect, test } from "@playwright/test"
 
-test.describe("application shell", () => {
-  test("home redirects to the dashboard", async ({ page }) => {
+/** Signed-out behaviour. Creates no data, safe against any environment. */
+test.describe("signed-out access", () => {
+  test("app routes redirect to sign-in and remember the destination", async ({ page }) => {
+    await page.goto("/employees")
+    await expect(page).toHaveURL(/\/login\?next=%2Femployees$/)
+    await expect(
+      page.getByRole("heading", { name: "Sign in" }).or(page.getByText("Sign in", { exact: true }).first()),
+    ).toBeVisible()
+  })
+
+  test("home and the Super Admin console also require sign-in", async ({ page }) => {
     await page.goto("/")
-    await expect(page).toHaveURL(/\/dashboard$/)
-    await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible()
-    await expect(page.getByText("Not built yet")).toBeVisible()
-  })
-
-  test("navigates through the sidebar to a planned module", async ({ page, isMobile }) => {
-    await page.goto("/dashboard")
-    if (isMobile) await page.locator("[data-sidebar=trigger]").click()
-
-    const nav = page.getByRole("navigation", { name: "Main navigation" })
-    await nav.getByRole("button", { name: "Daily Finance" }).click()
-    await nav.getByRole("link", { name: "Daily Closing" }).click()
-
-    await expect(page).toHaveURL(/\/finance\/daily-closing$/)
-    await expect(page.getByRole("heading", { level: 1, name: "Daily Closing" })).toBeVisible()
-    await expect(page.getByText(/delivered in Phase 5/)).toBeVisible()
-    await expect(page.getByRole("navigation", { name: "breadcrumb" })).toContainText("Daily Finance")
-    if (isMobile) await page.locator("[data-sidebar=trigger]").click()
-    await expect(nav.getByRole("link", { name: "Daily Closing" })).toHaveAttribute("aria-current", "page")
-  })
-
-  test("unknown paths render the not-found page and are not indexable", async ({ page }) => {
-    // With Cache Components the static shell streams first, so the status stays 200 (documented
-    // Next.js behaviour); the not-found UI renders and a robots noindex tag is injected.
-    await page.goto("/definitely/not/a/page")
-    await expect(page.getByText("Page not found")).toBeVisible()
-    await expect(page.locator('meta[name="robots"][content="noindex"]').first()).toBeAttached()
-  })
-
-  test("signed-out state is honest: no business, sign-in offered", async ({ page }) => {
-    await page.goto("/dashboard")
-    await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible()
-  })
-
-  test("Super Admin app has its own shell and navigation", async ({ page, isMobile }) => {
+    await expect(page).toHaveURL(/\/login/)
     await page.goto("/admin")
-    await expect(page.getByRole("heading", { level: 1, name: "Platform Dashboard" })).toBeVisible()
-    if (isMobile) await page.locator("[data-sidebar=trigger]").click()
-    const sidebar = page.getByRole("navigation", { name: "Platform navigation" })
-    await expect(page.locator("[data-sidebar=sidebar]").getByText("Platform Admin").first()).toBeVisible()
-    await expect(sidebar.getByRole("link", { name: "Subscription Plans" })).toBeVisible()
-    await expect(sidebar.getByText("Task Management")).toHaveCount(0)
+    await expect(page).toHaveURL(/\/login\?next=%2Fadmin$/)
   })
-})
 
-test.describe("desktop sidebar", () => {
-  test.skip(({ isMobile }) => isMobile, "desktop only")
+  test("sign-in rejects wrong credentials without revealing which part was wrong", async ({ page }) => {
+    await page.goto("/login")
+    await page.getByLabel("Work email").fill("nobody@example.test")
+    await page.getByLabel("Password").fill("wrong-password-1")
+    await page.getByRole("button", { name: "Sign in" }).click()
+    await expect(page.getByRole("alert").filter({ hasText: "Incorrect email or password" })).toBeVisible()
+  })
 
-  test("collapses to an icon rail with flyout menus and remembers the choice", async ({ page }) => {
-    await page.goto("/dashboard")
-    const shell = page.locator("[data-slot=sidebar]").first()
-    await expect(shell).toHaveAttribute("data-state", "expanded")
+  test("registration validates on the client before submitting", async ({ page }) => {
+    await page.goto("/register")
+    await page.getByRole("button", { name: "Create account" }).click()
+    await expect(page.getByText("Enter your full name")).toBeVisible()
+    await page.getByLabel("Password").fill("short")
+    await page.getByLabel("Password").blur()
+    await expect(page.getByText("Use at least 8 characters")).toBeVisible()
+  })
 
-    await page.locator("[data-sidebar=trigger]").click()
-    await expect(shell).toHaveAttribute("data-state", "collapsed")
+  test("forgot-password always answers the same way", async ({ page }) => {
+    await page.goto("/forgot-password")
+    await page.getByLabel("Work email").fill(`unknown.${Date.now()}@example.test`)
+    await page.getByRole("button", { name: "Send reset link" }).click()
+    await expect(page.getByRole("status")).toContainText("If an account exists")
+  })
 
-    // Collapsed: a module opens a flyout listing its pages.
-    await page.getByRole("button", { name: "Inventory" }).click()
-    await page.getByRole("menuitem", { name: "Warehouses" }).click()
-    await expect(page).toHaveURL(/\/inventory\/warehouses$/)
+  test("an invalid invitation link explains itself", async ({ page }) => {
+    await page.goto(`/invite/${"0".repeat(64)}`)
+    await expect(page.getByText("Invitation not found")).toBeVisible()
+  })
 
-    await page.reload()
-    await expect(page.locator("[data-slot=sidebar]").first()).toHaveAttribute("data-state", "collapsed")
+  test("auth callback with a bad code fails safely", async ({ page }) => {
+    await page.goto("/auth/callback?code=bogus&next=https://evil.example")
+    await expect(page).toHaveURL(/\/login\?error=link_invalid$/)
+    await expect(page.getByRole("alert").filter({ hasText: "invalid or has expired" })).toBeVisible()
   })
 })
